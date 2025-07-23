@@ -28,6 +28,6 @@ export async function generateInvoiceWithOllama(input: string, industry?: string
 
     const response = llm.invoke(prompt)
 
-    return response
+    return (await response).trim()
 
 }   
