@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User profiles table - stores additional info beyond Clerk's user management
+model UserProfile {
+  id                     String   @id @default(cuid())
+  clerk_user_id          String   @unique
+  email                  String   @unique
+  subscription_status    String   @default("free") // 'free', 'premium', 'cancelled'
+  stripe_customer_id     String?  // Optional - only set when user subscribes
+  free_generations_used  Int      @default(0)
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt // This automatically updates on changes
+  
+  // Relations
+  generations    Generation[]
+  subscriptions  Subscription[]
+  
+  @@map("user_profiles") // Maps to SQL table name
+}
+
+// Generations table - stores all AI generations for analytics and history
+model Generation {
+  id          String   @id @default(cuid())
+  user_id     String   // Foreign key to UserProfile (CUID)
+  input_text  String   @db.Text // Use TEXT type for longer content
+  output_text String   @db.Text // Use TEXT type for longer content
+  industry    String?  @db.VarChar(100) // Optional field, max 100 chars
+  created_at  DateTime @default(now())
+  
+  // Relations
+  user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@map("generations") // Maps to SQL table name
+}
+
+// Subscriptions table - tracks Stripe subscription details
+model Subscription {
+  id                     String    @id @default(cuid())
+  user_id               String    // Foreign key to UserProfile (CUID)
+  stripe_subscription_id String    @unique
+  status                String    // 'active', 'cancelled', 'past_due', 'inactive'
+  current_period_end    DateTime?  // Optional - null for cancelled subscriptions
+  created_at           DateTime  @default(now())
+  updated_at           DateTime  @updatedAt
+  
+  // Relations
+  user UserProfile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  @@map("subscriptions") // Maps to SQL table name
+}

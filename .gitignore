@@ -50,3 +50,5 @@ coverage/
 
 # Turbo repo cache
 turbo/
+
+/src/generated/prisma
