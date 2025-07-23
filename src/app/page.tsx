@@ -6,17 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import DemoDialog from "@/components/DemoDialog";
-import AuthDialog from "@/components/AuthDialog";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
-
-  const handleAuthOpen = (mode: "signin" | "signup") => {
-    setAuthMode(mode);
-    setIsAuthOpen(true);
-  };
+  const router = useRouter()
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-950 dark:to-black flex flex-col items-center justify-between p-6 md:p-0 relative">
@@ -43,10 +37,9 @@ export default function Home() {
             >
               Try Demo
             </Button>
-            <Button
+            <Button onClick={() => router.push("/sign-in")} 
               size="lg"
               variant="outline"
-              onClick={() => handleAuthOpen("signin")}
             >
               Sign In
             </Button>
@@ -177,11 +170,6 @@ export default function Home() {
 
       {/* Dialogs */}
       <DemoDialog open={isDemoOpen} onOpenChange={setIsDemoOpen} />
-      <AuthDialog
-        open={isAuthOpen}
-        onOpenChange={setIsAuthOpen}
-        mode={authMode}
-      />
     </main>
   );
 }
