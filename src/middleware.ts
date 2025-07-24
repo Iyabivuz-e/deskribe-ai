@@ -4,8 +4,6 @@ import { currentUser } from "@clerk/nextjs/server"
 const isPrivateRoute = createRouteMatcher(["/dashboard(.*)"])
 
 
-console.log(currentUser)
-
 export default clerkMiddleware(async (auth, req) => {
     if(isPrivateRoute(req)) await auth.protect()
 })

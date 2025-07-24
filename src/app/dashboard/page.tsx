@@ -33,50 +33,21 @@ import UsageStats from "@/components/upgrade/UsageStats";
 import CurrentPlan from "@/components/upgrade/CurrentPlan";
 import BillingPlanCards from "@/components/upgrade/BillingPlanCards";
 import { useGeneration } from "@/hooks/useGenerator";
-
+import PreviousGenerations from "@/components/history/PreviousGenerations";
+import { useClerk } from "@clerk/nextjs";
 
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("generator");
   const [isUpgrading, setIsUpgrading] = useState(false);
   const { user, userProfile } = useUserProfile()
-   // Form state - these are the arguments you were asking about!
-  const [description, setDescription] = useState('');
-  const [industry, setIndustry] = useState('');
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-    const [error, setError] = useState(null);
-  // Custom hook for generation logic
-  // const { generateDescription, isGenerating, error } = useGeneration();
-  const [generatedOutput, setGeneratedOutput] = useState(null); // <- local
+  const [error, setError] = useState(null);
+  const [generatedOutput, setGeneratedOutput] = useState(null);
+  const {signOut} = useClerk()
 
-  // Handle form submission - Fixed typo ***********************
-//   const handleSubmitGeneration = async () => {
-//   if (!description.trim()) {
-//     toast.error('Please enter a work description');
-//     return;
-//   }
-
-//   const result = await generateDescription(description, industry);
-  
-//   console.log(result)
-
-//   if (result?.needsUpgrade) {
-//     setShowUpgradeModal(true);
-//   }
-
-//   if (result?.success) {
-//     setGeneratedOutput({
-//       original: description,
-//       generated: result?.data?.description,
-//       remaining: result?.data?.remaining,
-//     });
-//     toast.success('Description generated successfully!');
-//   }
-// };
-
-
-// Alternative version with retry logic
+  // Handle form submission -***********************
 const handleGenerateWithRetry = async (
   description: string, 
   industry: string, 
@@ -301,6 +272,7 @@ const handleGenerateWithRetry = async (
             <Separator className="my-4" />
 
             <Button
+            onClick={() => signOut({redirectUrl: "/"})}
               variant="ghost"
               className="w-full justify-start text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
             >
@@ -342,7 +314,7 @@ const handleGenerateWithRetry = async (
                   <ThemeSwitcher />
                 </div>
                 <UsageTracker
-                  // isPremium={userProfile?.subscription_status}
+                  isPremium={false}
                   usedGenerations={userProfile?.free_generations_used}
                   maxGenerations={3}
                 />
@@ -408,7 +380,7 @@ const handleGenerateWithRetry = async (
                                   variant="outline"
                                   size="sm"
                                   onClick={() =>
-                                    handleSubmitGeneration()
+                                    handleClip()
                                   }
                                 >
                                   Regenerate
@@ -457,19 +429,7 @@ const handleGenerateWithRetry = async (
                         </Card>
                       )}
                     </TabsContent>
-
-                    <TabsContent value="history" className="mt-6">
-                      <Card>
-                        <CardHeader>
-                          <CardTitle>Generation History</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-slate-500 dark:text-slate-400">
-                            Your previous generations will appear here.
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </TabsContent>
+                    <PreviousGenerations/>
                   </Tabs>
                 </div>
               )}

@@ -1,18 +1,14 @@
-import { NextResponse } from "next/server";
-import { PrismaClient } from "@/generated/prisma";
+import { NextResponse } from 'next/server';
+import prisma from '@/lib/prisma';
 import { currentUser } from "@clerk/nextjs/server";
 
 
-export async function GET(){
-    const prisma = await new PrismaClient()
+export async function GET() {
 
     const user = await currentUser()
+    if (!user) return NextResponse.json({ "Error": "unauthorized" }, { status: 401 })
+    const history = await prisma.generation.findMany();
 
-    try {
-        if(!user) return NextResponse.json({"Error": "unauthorized"}, {status: 401})
 
-        
-    } catch (error) {
-        
-    }
+    return NextResponse.json(history);
 }
