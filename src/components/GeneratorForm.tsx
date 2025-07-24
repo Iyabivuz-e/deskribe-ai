@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,7 +12,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Card, CardContent } from "./ui/card";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Zap } from "lucide-react";
 
 interface GeneratorFormProps {
   onGenerate?: (description: string, industry: string) => Promise<void>;
@@ -20,72 +21,109 @@ interface GeneratorFormProps {
 }
 
 const industries = [
-  { value: "technology", label: "Technology" },
-  { value: "design", label: "Design & Creative" },
-  { value: "marketing", label: "Marketing" },
-  { value: "consulting", label: "Consulting" },
-  { value: "legal", label: "Legal" },
-  { value: "finance", label: "Finance" },
-  { value: "healthcare", label: "Healthcare" },
-  { value: "education", label: "Education" },
-  { value: "construction", label: "Construction" },
-  { value: "other", label: "Other" },
+  { value: "technology", label: "Technology", icon: "💻" },
+  { value: "design", label: "Design & Creative", icon: "🎨" },
+  { value: "marketing", label: "Marketing", icon: "📈" },
+  { value: "consulting", label: "Consulting", icon: "💼" },
+  { value: "legal", label: "Legal", icon: "⚖️" },
+  { value: "finance", label: "Finance", icon: "💰" },
+  { value: "healthcare", label: "Healthcare", icon: "🏥" },
+  { value: "education", label: "Education", icon: "📚" },
+  { value: "construction", label: "Construction", icon: "🏗️" },
+  { value: "other", label: "Other", icon: "🔧" },
 ];
 
 export default function GeneratorForm({
-  onGenerate = async () => { },
+  onGenerate = async () => {},
   isLoading = false,
   disabled = false,
 }: GeneratorFormProps) {
   const [description, setDescription] = useState("");
   const [industry, setIndustry] = useState("technology");
+  const [charCount, setCharCount] = useState(0);
+
+  const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setDescription(value);
+    setCharCount(value.length);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length === 0) return;
-
-    // Pass the form data to the parent component
     await onGenerate(description, industry);
   };
 
+  const selectedIndustry = industries.find(ind => ind.value === industry);
+
   return (
-    <Card className="w-full bg-background border shadow-sm">
-      <CardContent className="pt-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Textarea
-              placeholder="Enter your work description here..."
-              className="min-h-[120px] resize-none"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={isLoading || disabled}
-            />
-            <div className="text-xs text-muted-foreground">
-              Example: "Fixed a bug in the login system and added a new feature
-              for user profiles"
+    <Card className="group relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-xl">
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      
+      <CardContent className="relative p-8">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
+            <Zap className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold">Describe Your Work</h3>
+            <p className="text-sm text-muted-foreground">We'll transform it into professional language</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-3">
+            <div className="relative">
+              <Textarea
+                placeholder="Describe the work you did... Be as detailed or brief as you like!"
+                className="min-h-[140px] resize-none bg-background/50 backdrop-blur-sm border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-300 text-base leading-relaxed"
+                value={description}
+                onChange={handleDescriptionChange}
+                disabled={isLoading || disabled}
+              />
+              <div className="absolute bottom-3 right-3 text-xs text-muted-foreground">
+                {charCount}/500
+              </div>
+            </div>
+            
+            <div className="bg-muted/30 rounded-lg p-4 border border-border/30">
+              <div className="text-xs font-medium text-muted-foreground mb-2">💡 Example:</div>
+              <div className="text-sm text-muted-foreground italic leading-relaxed">
+                "Fixed a critical bug in the user login system that was causing authentication failures, 
+                then implemented a new user profile feature with avatar uploads and preference settings"
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 items-end justify-between">
-            <div className="w-full sm:w-1/3">
-              <label
-                htmlFor="industry"
-                className="text-sm font-medium block mb-2"
-              >
-                Industry
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-end">
+            <div className="space-y-3">
+              <label htmlFor="industry" className="text-sm font-medium flex items-center gap-2">
+                <span>Industry</span>
+                <span className="text-xs text-muted-foreground">(helps with context)</span>
               </label>
               <Select
                 value={industry}
                 onValueChange={setIndustry}
                 disabled={isLoading || disabled}
               >
-                <SelectTrigger id="industry" className="w-full">
-                  <SelectValue placeholder="Select industry" />
+                <SelectTrigger 
+                  id="industry" 
+                  className="bg-background/50 backdrop-blur-sm border-border/50 focus:border-primary/50 h-12 text-base"
+                >
+                  <SelectValue placeholder="Select your industry" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-background/95 backdrop-blur-xl border border-border/50">
                   {industries.map((ind) => (
-                    <SelectItem key={ind.value} value={ind.value}>
-                      {ind.label}
+                    <SelectItem 
+                      key={ind.value} 
+                      value={ind.value}
+                      className="hover:bg-primary/10 focus:bg-primary/10 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-lg">{ind.icon}</span>
+                        <span>{ind.label}</span>
+                      </div>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -94,36 +132,26 @@ export default function GeneratorForm({
 
             <Button
               type="submit"
-              className="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white"
-              disabled={
-                isLoading ||
-                disabled ||
-                description.trim().length === 0
-              }
-
+              size="lg"
+              className="group relative h-12 px-8 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+              disabled={isLoading || disabled || description.trim().length === 0}
             >
               {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating...
-                </>
+                <div className="flex items-center">
+                  <Loader2 className="mr-3 h-5 w-5 animate-spin" />
+                  <span>Generating Magic...</span>
+                </div>
               ) : (
-                <>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Generate Professional Description
-                </>
+                <div className="flex items-center">
+                  <Sparkles className="mr-3 h-5 w-5 group-hover:animate-pulse" />
+                  <span>Generate Professional Description</span>
+                </div>
+              )}
+              
+              {!isLoading && (
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               )}
             </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                console.log("SUBMIT button clicked!");
-                onGenerate?.(description, industry);
-              }}
-            >
-              Debug Generate
-            </Button>
-
           </div>
         </form>
       </CardContent>
