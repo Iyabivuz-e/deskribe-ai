@@ -1,5 +1,5 @@
 import { PrismaClient } from "@/generated/prisma";
-import { currentUser } from "@clerk/nextjs/dist/types/server";  
+import { currentUser } from "@clerk/nextjs/server";  
 
 export default async function getCurrentUserProfile(){
 

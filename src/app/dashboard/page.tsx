@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner"; // Added missing import
 import {
   ArrowRight,
   BarChart3,
@@ -15,36 +15,169 @@ import {
   Settings,
   Menu,
   X,
-  Check,
   Sparkles,
-  User,
-  Bell,
-  Shield,
-  Palette,
+
 } from "lucide-react";
 import UsageTracker from "@/components/UsageTracker";
 import GeneratorForm from "@/components/GeneratorForm";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import DeleteAccount from "@/components/danger/DeleteAccount";
+import SecuritySettings from "@/components/settings/SecuritySettings";
+import NotificationSettings from "@/components/settings/NotificationSettings";
+import ThemeSettings from "@/components/settings/ThemeSettings";
+import ProfileSettings from "@/components/settings/ProfileSettings";
+import BillingHistory from "@/components/billing/BillingHistory";
+import UpgradeSection from "@/components/upgrade/UpgradeSection";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import UsageStats from "@/components/upgrade/UsageStats";
+import CurrentPlan from "@/components/upgrade/CurrentPlan";
+import BillingPlanCards from "@/components/upgrade/BillingPlanCards";
+import { useGeneration } from "@/hooks/useGenerator";
+
 
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("generator");
   const [isUpgrading, setIsUpgrading] = useState(false);
+  const { user, userProfile } = useUserProfile()
+   // Form state - these are the arguments you were asking about!
+  const [description, setDescription] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedOutput, setGeneratedOutput] = useState<{
-    original: string;
-    generated: string;
-  } | null>(null);
+    const [error, setError] = useState(null);
+  // Custom hook for generation logic
+  // const { generateDescription, isGenerating, error } = useGeneration();
+  const [generatedOutput, setGeneratedOutput] = useState(null); // <- local
 
-  // Mock user data - in a real app this would come from authentication
-  const user = {
-    name: "John Doe",
-    email: "john@example.com",
-    isPremium: false,
-    usedGenerations: 1,
-    maxGenerations: 3,
+  // Handle form submission - Fixed typo ***********************
+//   const handleSubmitGeneration = async () => {
+//   if (!description.trim()) {
+//     toast.error('Please enter a work description');
+//     return;
+//   }
+
+//   const result = await generateDescription(description, industry);
+  
+//   console.log(result)
+
+//   if (result?.needsUpgrade) {
+//     setShowUpgradeModal(true);
+//   }
+
+//   if (result?.success) {
+//     setGeneratedOutput({
+//       original: description,
+//       generated: result?.data?.description,
+//       remaining: result?.data?.remaining,
+//     });
+//     toast.success('Description generated successfully!');
+//   }
+// };
+
+
+// Alternative version with retry logic
+const handleGenerateWithRetry = async (
+  description: string, 
+  industry: string, 
+  retryCount = 0
+) => {
+  const MAX_RETRIES = 2;
+
+  if (!description.trim()) {
+    toast.error('Please enter a work description');
+    return;
+  }
+
+  setIsGenerating(true);
+  if (retryCount === 0) setError(null);
+
+  try {
+    const response = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        input: description.trim(),
+        industry: industry || 'General',
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        toast.error('Please sign in to continue');
+        return;
+      }
+      
+      if (response.status === 403 && data.needsUpgrade) {
+        toast.error('Free limit reached! Upgrade for unlimited generations');
+        setShowUpgradeModal(true);
+        return;
+      }
+
+      // Retry on server errors (500, 502, 503)
+      if (response.status >= 500 && retryCount < MAX_RETRIES) {
+        toast.info(`Server error, retrying... (${retryCount + 1}/${MAX_RETRIES})`);
+        setTimeout(() => {
+          handleGenerateWithRetry(description, industry, retryCount + 1);
+        }, 1000 * (retryCount + 1)); // Exponential backoff
+        return;
+      }
+
+      throw new Error(data.error || `Server error: ${response.status}`);
+    }
+
+    // Success
+    setGeneratedOutput({
+      original: description,
+      generated: data.description,
+      remaining: data.remaining,
+    });
+
+    toast.success('Professional description generated!');
+
+  } catch (error) {
+    console.error('Generation error:', error);
+    
+    // Retry on network errors
+    if (retryCount < MAX_RETRIES && error instanceof TypeError) {
+      toast.info(`Network error, retrying... (${retryCount + 1}/${MAX_RETRIES})`);
+      setTimeout(() => {
+        handleGenerateWithRetry(description, industry, retryCount + 1);
+      }, 1000 * (retryCount + 1));
+      return;
+    }
+
+    const errorMessage = error instanceof Error 
+      ? error.message 
+      : 'Failed to generate description. Please try again.';
+    
+    setError(errorMessage);
+    toast.error(errorMessage);
+
+  } finally {
+    setIsGenerating(false);
+  }
+};
+
+//  ****************************************************
+
+  // Copy to clipboard function
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Copied to clipboard!');
+    } catch (err) {
+      toast.error('Failed to copy');
+    }
   };
 
+  // **************************************************
+
+  // Handle upgrade if not premium.
   const handleUpgrade = async () => {
     setIsUpgrading(true);
     try {
@@ -54,30 +187,6 @@ export default function DashboardPage() {
     } finally {
       setIsUpgrading(false);
     }
-  };
-
-  const handleGenerate = async (description: string, industry: string) => {
-    setIsGenerating(true);
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    const sampleOutputs = [
-      "WordPress CMS Maintenance & CSS Debugging: Updated core system to latest secure version and resolved cascading style sheet rendering issues to restore proper website functionality.",
-      "Full-Stack Web Application Development: Architected and implemented responsive user interface with modern JavaScript frameworks, integrated secure authentication system, and optimized database performance.",
-      "Brand Identity Design & Implementation: Created comprehensive visual identity system including logo design, color palette, typography guidelines, and applied across all digital and print marketing materials.",
-      "Digital Marketing Campaign Strategy: Developed and executed multi-channel marketing campaign with targeted audience segmentation, A/B tested creative assets, and achieved measurable ROI improvements.",
-    ];
-
-    const randomOutput =
-      sampleOutputs[Math.floor(Math.random() * sampleOutputs.length)];
-
-    setGeneratedOutput({
-      original: description,
-      generated: randomOutput,
-    });
-
-    setIsGenerating(false);
   };
 
   const OutputCard = ({ originalText = "", generatedText = "" }) => (
@@ -221,10 +330,10 @@ export default function DashboardPage() {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
               <div>
                 <h1 className="text-2xl md:text-3xl font-bold">
-                  Welcome back, {user.name}
+                  Welcome back, {user?.fullName}
                 </h1>
                 <p className="text-slate-500 dark:text-slate-400 mt-1">
-                  {user.email}
+                  {user?.primaryEmailAddress?.emailAddress}
                 </p>
               </div>
 
@@ -233,9 +342,9 @@ export default function DashboardPage() {
                   <ThemeSwitcher />
                 </div>
                 <UsageTracker
-                  isPremium={user.isPremium}
-                  usedGenerations={user.usedGenerations}
-                  maxGenerations={user.maxGenerations}
+                  // isPremium={userProfile?.subscription_status}
+                  usedGenerations={userProfile?.free_generations_used}
+                  maxGenerations={3}
                 />
               </div>
             </div>
@@ -258,7 +367,7 @@ export default function DashboardPage() {
                         </CardHeader>
                         <CardContent>
                           <GeneratorForm
-                            onGenerate={handleGenerate}
+                            onGenerate={handleGenerateWithRetry}
                             isLoading={isGenerating}
                           />
                         </CardContent>
@@ -287,17 +396,19 @@ export default function DashboardPage() {
                                 </p>
                               </div>
                               <div className="flex flex-wrap gap-2">
-                                <Button variant="outline" size="sm">
+                                <Button 
+                                type="submit"
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => copyToClipboard(generatedOutput.generated)}
+                                >
                                   Copy to Clipboard
                                 </Button>
                                 <Button
                                   variant="outline"
                                   size="sm"
                                   onClick={() =>
-                                    handleGenerate(
-                                      generatedOutput.original,
-                                      "technology",
-                                    )
+                                    handleSubmitGeneration()
                                   }
                                 >
                                   Regenerate
@@ -312,7 +423,7 @@ export default function DashboardPage() {
                       )}
 
                       {/* Upgrade CTA for free users */}
-                      {!user.isPremium && (
+                      {userProfile?.subscription_status === "free" && (
                         <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-100 dark:border-blue-900/50">
                           <CardContent className="p-6">
                             <div className="flex flex-col md:flex-row justify-between items-center">
@@ -375,97 +486,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-6">
-                    {/* Free Plan */}
-                    <Card className="relative">
-                      <CardHeader>
-                        <CardTitle className="text-xl">Free Plan</CardTitle>
-                        <div className="text-3xl font-bold">
-                          $0
-                          <span className="text-sm font-normal text-muted-foreground">
-                            /month
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <ul className="space-y-2">
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />3 AI
-                            generations per month
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Basic invoice line items
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Copy to clipboard
-                          </li>
-                        </ul>
-                        <Button variant="outline" className="w-full" disabled>
-                          Current Plan
-                        </Button>
-                      </CardContent>
-                    </Card>
-
-                    {/* Premium Plan */}
-                    <Card className="relative border-2 border-primary">
-                      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                        <Badge className="bg-primary text-primary-foreground">
-                          <Sparkles className="h-3 w-3 mr-1" />
-                          Recommended
-                        </Badge>
-                      </div>
-                      <CardHeader>
-                        <CardTitle className="text-xl">Premium Plan</CardTitle>
-                        <div className="text-3xl font-bold">
-                          $19
-                          <span className="text-sm font-normal text-muted-foreground">
-                            /month
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <ul className="space-y-2">
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Unlimited AI generations
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Advanced customization
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Generation history & templates
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Priority support
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
-                            Export to multiple formats
-                          </li>
-                        </ul>
-                        <Button
-                          className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-                          onClick={handleUpgrade}
-                          disabled={isUpgrading}
-                        >
-                          {isUpgrading ? (
-                            <>
-                              <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                              Processing...
-                            </>
-                          ) : (
-                            <>
-                              <Sparkles className="mr-2 h-4 w-4" />
-                              Upgrade to Premium
-                            </>
-                          )}
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <BillingPlanCards />
                   </div>
                 </div>
               )}
@@ -480,174 +501,18 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Current Plan */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Current Plan</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-lg font-semibold">
-                            {user.isPremium ? "Premium Plan" : "Free Plan"}
-                          </h3>
-                          <p className="text-muted-foreground">
-                            {user.isPremium
-                              ? "Unlimited generations and premium features"
-                              : "3 generations per month"}
-                          </p>
-                        </div>
-                        {user.isPremium ? (
-                          <Badge className="bg-gradient-to-r from-indigo-500 to-purple-600">
-                            <Sparkles className="h-3 w-3 mr-1" /> Premium
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline">Free</Badge>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <CurrentPlan />
 
                   {/* Usage Stats */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Usage Statistics</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid md:grid-cols-3 gap-4">
-                        <div className="text-center p-4 bg-muted/30 rounded-lg">
-                          <div className="text-2xl font-bold">
-                            {user.usedGenerations}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Generations Used
-                          </div>
-                        </div>
-                        <div className="text-center p-4 bg-muted/30 rounded-lg">
-                          <div className="text-2xl font-bold">
-                            {user.maxGenerations - user.usedGenerations}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Remaining
-                          </div>
-                        </div>
-                        <div className="text-center p-4 bg-muted/30 rounded-lg">
-                          <div className="text-2xl font-bold">
-                            {user.maxGenerations}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            Monthly Limit
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <UsageStats />
 
                   {/* Upgrade Section */}
-                  {!user.isPremium && (
-                    <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-100 dark:border-blue-900/50">
-                      <CardHeader>
-                        <CardTitle>Upgrade to Premium</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="grid md:grid-cols-2 gap-4">
-                          <div>
-                            <h4 className="font-semibold mb-2">
-                              Premium Features:
-                            </h4>
-                            <ul className="space-y-1 text-sm">
-                              <li className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500" />
-                                Unlimited AI generations
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500" />
-                                Advanced customization
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500" />
-                                Generation history
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <Check className="h-4 w-4 text-green-500" />
-                                Priority support
-                              </li>
-                            </ul>
-                          </div>
-                          <div className="flex flex-col justify-center">
-                            <div className="text-center mb-4">
-                              <span className="text-3xl font-bold">$19</span>
-                              <span className="text-muted-foreground">
-                                /month
-                              </span>
-                            </div>
-                            <Button
-                              className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-                              onClick={handleUpgrade}
-                              disabled={isUpgrading}
-                            >
-                              {isUpgrading ? (
-                                <>
-                                  <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                                  Processing...
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles className="h-4 w-4 mr-2" />
-                                  Upgrade Now
-                                </>
-                              )}
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                  {userProfile?.subscription_status == "free" && (
+                    <UpgradeSection />
                   )}
 
                   {/* Billing History */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Billing History</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      {user.isPremium ? (
-                        <div className="space-y-3">
-                          <div className="flex justify-between items-center py-2 border-b">
-                            <div>
-                              <p className="font-medium">Premium Plan</p>
-                              <p className="text-sm text-muted-foreground">
-                                Dec 1, 2024
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="font-medium">$19.00</p>
-                              <Badge variant="outline" className="text-xs">
-                                Paid
-                              </Badge>
-                            </div>
-                          </div>
-                          <div className="flex justify-between items-center py-2 border-b">
-                            <div>
-                              <p className="font-medium">Premium Plan</p>
-                              <p className="text-sm text-muted-foreground">
-                                Nov 1, 2024
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="font-medium">$19.00</p>
-                              <Badge variant="outline" className="text-xs">
-                                Paid
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-muted-foreground">
-                          No billing history available. Upgrade to Premium to
-                          see your billing history.
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
+                  <BillingHistory />
                 </div>
               )}
 
@@ -661,152 +526,19 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Profile Settings */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <User className="h-5 w-5" />
-                        Profile Settings
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="text-sm font-medium">
-                            Full Name
-                          </label>
-                          <div className="mt-1 p-2 bg-muted/30 rounded-md">
-                            {user.name}
-                          </div>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">Email</label>
-                          <div className="mt-1 p-2 bg-muted/30 rounded-md">
-                            {user.email}
-                          </div>
-                        </div>
-                      </div>
-                      <Button variant="outline">Edit Profile</Button>
-                    </CardContent>
-                  </Card>
+                  <ProfileSettings />
 
                   {/* Appearance Settings */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Palette className="h-5 w-5" />
-                        Appearance
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium">Theme</h4>
-                          <p className="text-sm text-muted-foreground">
-                            Choose your preferred theme
-                          </p>
-                        </div>
-                        <ThemeSwitcher />
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <ThemeSettings />
 
                   {/* Notification Settings */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Bell className="h-5 w-5" />
-                        Notifications
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium">Email Notifications</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Receive updates about your account
-                            </p>
-                          </div>
-                          <Button variant="outline" size="sm">
-                            Configure
-                          </Button>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium">Usage Alerts</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Get notified when approaching limits
-                            </p>
-                          </div>
-                          <Button variant="outline" size="sm">
-                            Configure
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <NotificationSettings />
 
                   {/* Security Settings */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Shield className="h-5 w-5" />
-                        Security
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium">Change Password</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Update your account password
-                            </p>
-                          </div>
-                          <Button variant="outline" size="sm">
-                            Change
-                          </Button>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium">
-                              Two-Factor Authentication
-                            </h4>
-                            <p className="text-sm text-muted-foreground">
-                              Add an extra layer of security
-                            </p>
-                          </div>
-                          <Button variant="outline" size="sm">
-                            Enable
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <SecuritySettings />
 
                   {/* Danger Zone */}
-                  <Card className="border-destructive/50">
-                    <CardHeader>
-                      <CardTitle className="text-destructive">
-                        Danger Zone
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h4 className="font-medium text-destructive">
-                            Delete Account
-                          </h4>
-                          <p className="text-sm text-muted-foreground">
-                            Permanently delete your account and all data
-                          </p>
-                        </div>
-                        <Button variant="destructive" size="sm">
-                          Delete Account
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <DeleteAccount />
                 </div>
               )}
             </div>

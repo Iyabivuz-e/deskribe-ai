@@ -4,7 +4,7 @@ import getCurrentUserProfile from "@/lib/auth";
 import { PrismaClient } from "@/generated/prisma";
 
 
-export default async function POST(request: NextRequest) {
+export async function POST(request: NextRequest) {
 
     const prisma = await new PrismaClient()
 

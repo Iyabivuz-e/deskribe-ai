@@ -33,24 +33,19 @@ const industries = [
 ];
 
 export default function GeneratorForm({
-  onGenerate = async () => {},
+  onGenerate = async () => { },
   isLoading = false,
   disabled = false,
 }: GeneratorFormProps) {
   const [description, setDescription] = useState("");
   const [industry, setIndustry] = useState("technology");
-  const [isGenerating, setIsGenerating] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length === 0) return;
 
-    setIsGenerating(true);
-    try {
-      await onGenerate(description, industry);
-    } finally {
-      setIsGenerating(false);
-    }
+    // Pass the form data to the parent component
+    await onGenerate(description, industry);
   };
 
   return (
@@ -103,11 +98,11 @@ export default function GeneratorForm({
               disabled={
                 isLoading ||
                 disabled ||
-                isGenerating ||
                 description.trim().length === 0
               }
+
             >
-              {isGenerating ? (
+              {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Generating...
@@ -119,6 +114,16 @@ export default function GeneratorForm({
                 </>
               )}
             </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                console.log("SUBMIT button clicked!");
+                onGenerate?.(description, industry);
+              }}
+            >
+              Debug Generate
+            </Button>
+
           </div>
         </form>
       </CardContent>
