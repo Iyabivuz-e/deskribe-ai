@@ -7,40 +7,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import DemoDialog from "@/components/DemoDialog";
 import { useRouter } from "next/navigation";
+import { AnimatedBackground, FeatureCard, LoadingSkeleton } from "@/lib/animations/Animations";
 
-// Loading Skeleton Component
-const LoadingSkeleton = () => (
-  <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
-    <div className="flex flex-col items-center space-y-4">
-      <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-      <div className="text-sm text-muted-foreground animate-pulse">Loading...</div>
-    </div>
-  </div>
-);
-
-// Animated Background Component
-const AnimatedBackground = () => (
-  <div className="absolute inset-0 overflow-hidden">
-    {/* Gradient Orbs */}
-    <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
-    <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-primary/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-full blur-3xl animate-pulse delay-500"></div>
-  </div>
-);
-
-// Feature Card with Hover Effects
-const FeatureCard = ({ icon, title, description }) => (
-  <Card className="group relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1">
-    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-    <CardContent className="relative p-8 flex flex-col items-center text-center">
-      <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-        {icon}
-      </div>
-      <h3 className="text-xl font-semibold mb-3 group-hover:text-primary transition-colors duration-300">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed">{description}</p>
-    </CardContent>
-  </Card>
-);
 
 export default function Home() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
@@ -52,7 +20,7 @@ export default function Home() {
     setMounted(true);
   }, []);
 
-  const handleNavigation = async (path) => {
+  const handleNavigation = async (path: string) => {
     setIsLoading(true);
     // Simulate loading time for smooth transition
     await new Promise(resolve => setTimeout(resolve, 800));
