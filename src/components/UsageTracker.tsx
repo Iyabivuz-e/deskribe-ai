@@ -13,24 +13,33 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { SUBSCRIPTION_LIMITS } from '@/lib/constants';
 
 type UsageTrackerProps = {
   usedGenerations: number;
-  maxGenerations: number;
+  maxGenerations?: number;
   isPremium?: boolean;
   onUpgradeClick?: () => void;
 };
 
 export default function UsageTracker({
   usedGenerations = 0,
-  maxGenerations = 4,
+  maxGenerations = SUBSCRIPTION_LIMITS.FREE_MONTHLY_LIMIT,
   isPremium = false,
   onUpgradeClick,
 }: UsageTrackerProps) {
-  const remaining = Math.max(0, maxGenerations - usedGenerations);
-  const usagePercent =
-    maxGenerations > 0
-      ? Math.min((usedGenerations / maxGenerations) * 100, 100)
+  // Safe calculations with proper bounds checking
+  const safeUsedGenerations = Math.max(0, usedGenerations);
+  const safeMaxGenerations = isPremium ? -1 : Math.max(1, maxGenerations);
+  
+  const remaining = isPremium 
+    ? "Unlimited" 
+    : Math.max(0, safeMaxGenerations - safeUsedGenerations);
+    
+  const usagePercent = isPremium 
+    ? 0 
+    : safeMaxGenerations > 0
+      ? Math.min((safeUsedGenerations / safeMaxGenerations) * 100, 100)
       : 0;
 
   const getUsageColor = () => {
@@ -44,6 +53,20 @@ export default function UsageTracker({
     if (usagePercent >= 100) return 'bg-red-500';
     if (usagePercent >= 80) return 'bg-orange-500';
     return 'bg-primary';
+  };
+
+  const getStatusMessage = () => {
+    if (isPremium) return "Unlimited generations available!";
+    if (remaining === 0) return "You've reached your free limit!";
+    if (remaining === 1) return 'Last generation remaining';
+    return `${remaining} of ${safeMaxGenerations} generations left`;
+  };
+
+  const getStatusIcon = () => {
+    if (isPremium) return <Crown className="h-4 w-4 text-green-500" />;
+    if (remaining === 0) return <AlertTriangle className="h-4 w-4 text-red-500" />;
+    if (remaining <= 1) return <Info className="h-4 w-4 text-orange-500" />;
+    return <CheckCircle className="h-4 w-4 text-primary" />;
   };
 
   return (
@@ -72,7 +95,9 @@ export default function UsageTracker({
               <h3 className="text-sm font-semibold text-foreground">
                 Usage Tracker
               </h3>
-              <p className="text-xs text-muted-foreground">Monthly limit</p>
+              <p className="text-xs text-muted-foreground">
+                {isPremium ? "Premium Plan" : "Monthly limit"}
+              </p>
             </div>
           </div>
 
@@ -112,13 +137,13 @@ export default function UsageTracker({
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center p-3 bg-muted/20 rounded-xl border border-border/30">
                 <div className={`text-2xl font-bold ${getUsageColor()}`}>
-                  {remaining}
+                  {typeof remaining === 'number' ? remaining : remaining}
                 </div>
                 <div className="text-xs text-muted-foreground">Remaining</div>
               </div>
               <div className="text-center p-3 bg-muted/20 rounded-xl border border-border/30">
                 <div className="text-2xl font-bold text-muted-foreground">
-                  {maxGenerations}
+                  {safeMaxGenerations}
                 </div>
                 <div className="text-xs text-muted-foreground">Total</div>
               </div>
@@ -135,13 +160,7 @@ export default function UsageTracker({
               }`}
             >
               <div className="flex items-center gap-2 text-sm">
-                {remaining === 0 ? (
-                  <AlertTriangle className="h-4 w-4 text-red-500" />
-                ) : remaining <= 1 ? (
-                  <Info className="h-4 w-4 text-orange-500" />
-                ) : (
-                  <CheckCircle className="h-4 w-4 text-primary" />
-                )}
+                {getStatusIcon()}
                 <span
                   className={
                     remaining === 0
@@ -151,11 +170,7 @@ export default function UsageTracker({
                       : 'text-primary'
                   }
                 >
-                  {remaining === 0
-                    ? "You've reached your free limit!"
-                    : remaining === 1
-                    ? 'Last generation remaining'
-                    : `${remaining} of ${maxGenerations} generations left`}
+                  {getStatusMessage()}
                 </span>
               </div>
             </div>
@@ -193,6 +208,16 @@ export default function UsageTracker({
               <p className="text-xs text-muted-foreground mt-1">
                 Enjoy full access to all features with your premium plan.
               </p>
+            </div>
+            
+            {/* Optional: Show total generations used for premium users */}
+            <div className="text-center p-3 bg-muted/20 rounded-xl border border-border/30">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                {safeUsedGenerations}
+              </div>
+              <div className="text-xs text-muted-foreground">
+                Total Generations Used
+              </div>
             </div>
           </div>
         )}

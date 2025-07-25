@@ -5,24 +5,30 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Copy, RefreshCw, Edit2, Check, Sparkles, FileText } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
 
 interface OutputCardProps {
   generatedText: string;
   onRegenerate?: () => void;
   onSave?: (editedText: string) => void;
+  onCopy?: (text: string) => void;
 }
 
 const OutputCard = ({
-  generatedText = "This is a sample professional invoice line item that demonstrates how your work description will be transformed into a client-ready format.",
+  generatedText,
   onRegenerate = () => {},
   onSave = () => {},
+  onCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  },
 }: OutputCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(generatedText);
   const [isCopied, setIsCopied] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     setEditedText(generatedText);
@@ -30,20 +36,11 @@ const OutputCard = ({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(editedText);
+      await onCopy(editedText);
       setIsCopied(true);
-      toast({
-        title: "✨ Copied to clipboard",
-        description: "Your professional invoice line item is ready to use!",
-        duration: 3000,
-      });
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
-      toast({
-        title: "Copy failed",
-        description: "Please try copying manually.",
-        variant: "destructive",
-      });
+      console.error('Copy failed:', err);
     }
   };
 
@@ -51,10 +48,6 @@ const OutputCard = ({
     if (isEditing) {
       onSave(editedText);
       setIsEditing(false);
-      toast({
-        title: "✅ Changes saved",
-        description: "Your edits have been applied successfully.",
-      });
     } else {
       setIsEditing(true);
     }
@@ -66,7 +59,7 @@ const OutputCard = ({
     setTimeout(() => setIsRegenerating(false), 500);
   };
 
-  const wordCount = editedText.split(/\s+/).filter(word => word.length > 0).length;
+  const wordCount = editedText?.split(/\s+/).filter(word => word.length > 0).length;
 
   return (
     <Card className="group relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-xl">
@@ -133,7 +126,7 @@ const OutputCard = ({
               size="sm"
               className="group/btn flex items-center gap-2 px-4 py-2 bg-background/50 backdrop-blur-sm border-border/50 hover:border-green-500/50 hover:bg-green-500/5 rounded-lg transition-all duration-300"
               onClick={handleCopy}
-              disabled={!editedText.trim()}
+              disabled={!editedText?.trim()}
             >
               {isCopied ? (
                 <>

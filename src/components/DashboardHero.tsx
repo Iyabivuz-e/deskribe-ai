@@ -4,8 +4,11 @@ import UsageTracker from './UsageTracker'
 import { useUserProfile } from '@/hooks/useUserProfile'
 
 export default function DashboardHero() {
+    const { user, userProfile } = useUserProfile()
+    
+    // Consistent premium detection
+    const isPremium = userProfile?.subscription_status === "premium"
 
-    const {user, userProfile} = useUserProfile()
     return (
         <div className="p-6 md:p-8">
             <div className="max-w-6xl mx-auto space-y-8">
@@ -46,11 +49,11 @@ export default function DashboardHero() {
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <span className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all duration-300 ${userProfile?.subscription_status === 'free'
+                                    <span className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all duration-300 ${!isPremium
                                         ? 'bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-blue-600 border border-blue-200/20'
                                         : 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 text-yellow-600 border border-yellow-200/20'
                                         }`}>
-                                        {userProfile?.subscription_status === 'free' ? '⚡ Free Plan' : '👑 Premium'}
+                                        {!isPremium ? '⚡ Free Plan' : '👑 Premium'}
                                     </span>
 
                                     {/* Member since badge */}
@@ -70,7 +73,12 @@ export default function DashboardHero() {
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                                     </svg>
-                                    <span>{userProfile?.free_generations_used || 0} generations used</span>
+                                    <span>
+                                        {isPremium 
+                                            ? "Unlimited generations" 
+                                            : `${userProfile?.free_generations_used || 0} generations used`
+                                        }
+                                    </span>
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,17 +91,14 @@ export default function DashboardHero() {
 
                         {/* Enhanced right side with usage tracker and quick actions */}
                         <div className="flex flex-col sm:flex-row items-center gap-4">
-                            {/* Usage tracker with enhanced styling */}
+                            {/* Usage tracker with DYNAMIC premium status */}
                             <div className="relative">
                                 <UsageTracker
-                                    isPremium={false}
+                                    isPremium={isPremium}
                                     usedGenerations={userProfile?.free_generations_used || 0}
                                     maxGenerations={3}
                                 />
-                                {/* Progress ring animation could go here */}
                             </div>
-
-
                         </div>
                     </div>
 
@@ -102,17 +107,16 @@ export default function DashboardHero() {
                 </div>
 
                 <style jsx>{`
-  @keyframes gradient {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradient 3s ease infinite;
-  }
-`}</style>
+                    @keyframes gradient {
+                        0%, 100% { background-position: 0% 50%; }
+                        50% { background-position: 100% 50%; }
+                    }
+                    .animate-gradient {
+                        background-size: 200% 200%;
+                        animation: gradient 3s ease infinite;
+                    }
+                `}</style>
             </div>
         </div>
-
-                )
+    )
 }

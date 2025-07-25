@@ -11,53 +11,155 @@ import { Button } from "@/components/ui/button";
 import GeneratorForm from "@/components/GeneratorForm";
 import OutputCard from "@/components/OutputCard";
 import { X, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useGenerate } from "@/hooks/useGenerator";
 
 interface DemoDialogProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
+interface GeneratedOutput {
+  original: string;
+  generated: string;
+  remaining: number;
+}
+
 const DemoDialog = ({
   open = false,
-  onOpenChange = () => {},
+  onOpenChange = () => { },
 }: DemoDialogProps) => {
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedOutput, setGeneratedOutput] = useState("");
-  const [hasGenerated, setHasGenerated] = useState(false);
+  // const [isGenerating, setIsGenerating] = useState(false);
+  // const [generatedOutput, setGeneratedOutput] = useState<GeneratedOutput | null>(null);
+  // const [hasGenerated, setHasGenerated] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // const [error, setError] = useState<string | null>(null);
+  // const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
+  const router = useRouter();
+  const {
+    isGenerating,
+    generatedOutput,
+    hasGenerated,
+    error,
+    showUpgradeModal,
+    setShowUpgradeModal,
+    handleGenerate,
+    handleRegenerate,
+    copyToClipboard,
+  } = useGenerate();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const handleGenerate = async (description: string, industry: string) => {
-    setIsGenerating(true);
-    
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    const sampleOutputs = [
-      "Created comprehensive responsive website design with mobile-first approach, including custom animations, interactive elements, and cross-browser compatibility testing. Delivered all assets and documentation within agreed timeline.",
-      "Developed and implemented advanced user authentication system with multi-factor authentication, password encryption, and session management. Includes comprehensive security testing and documentation.",
-      "Designed and executed complete brand identity package including logo design, color palette, typography guidelines, and brand application across digital and print materials.",
-      "Conducted thorough market research analysis and competitive assessment, delivering actionable insights and strategic recommendations for product positioning and market entry.",
-      "Built scalable e-commerce platform with payment integration, inventory management, and admin dashboard. Implemented security protocols and performance optimization for high-traffic handling.",
-      "Created comprehensive digital marketing strategy including SEO optimization, social media campaigns, and conversion funnel analysis. Delivered measurable ROI improvements and brand awareness growth.",
-    ];
-    
-    const randomOutput = sampleOutputs[Math.floor(Math.random() * sampleOutputs.length)];
-    setGeneratedOutput(randomOutput);
-    setHasGenerated(true);
-    setIsGenerating(false);
-  };
+  // const handleGenerateWithRetry = async (
+  //   description: string,
+  //   industry: string,
+  //   retryCount = 0
+  // ) => {
+  //   const MAX_RETRIES = 2;
 
-  const handleRegenerate = async () => {
-    await handleGenerate("", "technology");
-  };
+  //   if (!description.trim()) {
+  //     toast.error('Please enter a work description');
+  //     return;
+  //   }
+
+  //   setIsGenerating(true);
+  //   if (retryCount === 0) setError(null);
+
+  //   try {
+  //     const response = await fetch('/api/generate', {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify({
+  //         input: description.trim(),
+  //         industry: industry || 'General',
+  //       }),
+  //     });
+
+  //     const data = await response.json();
+
+  //     if (!response.ok) {
+  //       if (response.status === 401) {
+  //         toast.error('Please sign in to continue');
+  //         return;
+  //       }
+
+  //       if (response.status === 403 && data.needsUpgrade) {
+  //         toast.error('Free limit reached! Upgrade for unlimited generations');
+  //         setShowUpgradeModal(true);
+  //         return;
+  //       }
+
+  //       if (response.status >= 500 && retryCount < MAX_RETRIES) {
+  //         toast.info(`Server error, retrying... (${retryCount + 1}/${MAX_RETRIES})`);
+  //         setTimeout(() => {
+  //           handleGenerateWithRetry(description, industry, retryCount + 1);
+  //         }, 1000 * (retryCount + 1));
+  //         return;
+  //       }
+
+  //       throw new Error(data.error || `Server error: ${response.status}`);
+  //     }
+
+  //     // Set the generated output with the API response
+  //     setGeneratedOutput({
+  //       original: description,
+  //       generated: data.description,
+  //       remaining: data.remaining,
+  //     });
+
+  //     setHasGenerated(true);
+  //     toast.success('Professional description generated! ✨');
+
+  //   } catch (error) {
+  //     console.error('Generation error:', error);
+
+  //     if (retryCount < MAX_RETRIES && error instanceof TypeError) {
+  //       toast.info(`Network error, retrying... (${retryCount + 1}/${MAX_RETRIES})`);
+  //       setTimeout(() => {
+  //         handleGenerateWithRetry(description, industry, retryCount + 1);
+  //       }, 1000 * (retryCount + 1));
+  //       return;
+  //     }
+
+  //     const errorMessage = error instanceof Error
+  //       ? error.message
+  //       : 'Failed to generate description. Please try again.';
+
+  //     setError(errorMessage);
+  //     toast.error(errorMessage);
+  //   } finally {
+  //     setIsGenerating(false);
+  //   }
+  // };
+
+  // const handleGenerate = async (description: string, industry: string) => {
+  //   await handleGenerateWithRetry(description, industry);
+  // };
+
+  // const handleRegenerate = async () => {
+  //   if (generatedOutput) {
+  //     await handleGenerateWithRetry(generatedOutput.original, 'General');
+  //   }
+  // };
+
+  // const copyToClipboard = async (text: string) => {
+  //   try {
+  //     await navigator.clipboard.writeText(text);
+  //     toast.success('Copied to clipboard! 📋');
+  //   } catch (err) {
+  //     toast.error('Failed to copy');
+  //   }
+  // };
 
   const handleSignUp = () => {
     onOpenChange(false);
-    // Add navigation to sign-up page here
+    router.push("/signup");
   };
 
   if (!mounted) return null;
@@ -70,9 +172,6 @@ const DemoDialog = ({
           <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
           <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-gradient-to-tr from-blue-500/10 to-primary/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
         </div>
-
-        {/* Noise Overlay */}
-        {/* <div className="absolute inset-0 opacity-[0.02] bg-[url('data:image/svg+xml,%3Csvg viewBox=\"0 0 256 256\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noiseFilter\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.9\" numOctaves=\"4\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100%25\" height=\"100%25\" filter=\"url(%23noiseFilter)\"/%3E%3C/svg%3E')] pointer-events-none"></div> */}
 
         <DialogHeader className="relative z-10 pb-6 border-b border-border/30">
           <div className="flex items-center justify-between">
@@ -102,12 +201,21 @@ const DemoDialog = ({
 
         <div className="relative z-10 space-y-8 py-6 overflow-y-auto max-h-[calc(95vh-200px)]">
           <GeneratorForm onGenerate={handleGenerate} isLoading={isGenerating} />
-          
-          {hasGenerated && (
+
+          {/* Error Display */}
+          {error && (
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-destructive">
+              {error}
+            </div>
+          )}
+
+          {/* Generated Output */}
+          {hasGenerated && generatedOutput && (
             <div className="animate-in slide-in-from-bottom-4 duration-500">
               <OutputCard
-                generatedText={generatedOutput}
+                generatedText={generatedOutput.generated}
                 onRegenerate={handleRegenerate}
+                onCopy={copyToClipboard}
               />
             </div>
           )}
