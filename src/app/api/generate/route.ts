@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateInvoiceWithOllama } from "@/lib/ai";
 import getCurrentUserProfile from "@/lib/auth";
 import { PrismaClient } from "@/generated/prisma";
-import { SUBSCRIPTION_LIMITS } from "@/lib/constants";
+import { canUserGenerate, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 
 export async function POST(request: NextRequest) {
     const prisma = new PrismaClient();
@@ -16,21 +16,19 @@ export async function POST(request: NextRequest) {
 
         const { input, industry } = await request.json();
         if (!input) {
-            return NextResponse.json({ 
-                error: "The input is required to generate invoice" 
+            return NextResponse.json({
+                error: "The input is required to generate invoice"
             }, { status: 400 });
         }
 
         const isPremium = userProfile.subscription_status === "premium";
-        
+
         // Check limits for free users ONLY
-        if (!isPremium) {
-            if (userProfile.free_generations_used >= 3) {
-                return NextResponse.json({ 
-                    error: "Free limit reached", 
-                    needsUpgrade: true 
-                }, { status: 403 });
-            }
+        if (!canUserGenerate(userProfile.free_generations_used, isPremium)) {
+            return NextResponse.json({
+                error: "Free limit reached",
+                needsUpgrade: true
+            }, { status: 403 });
         }
 
         // Generate the description
@@ -83,8 +81,8 @@ export async function POST(request: NextRequest) {
 
     } catch (error) {
         console.error('Generation error:', error);
-        return NextResponse.json({ 
-            error: "Internal server error" 
+        return NextResponse.json({
+            error: "Internal server error"
         }, { status: 500 });
     } finally {
         await prisma.$disconnect();

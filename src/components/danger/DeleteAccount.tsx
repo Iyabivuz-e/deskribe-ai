@@ -35,7 +35,7 @@ export default function DeleteAccount() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col gap-2">
                         <div>
                             <h4 className="font-medium text-destructive">
                                 Delete Account

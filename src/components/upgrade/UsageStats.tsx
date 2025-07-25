@@ -9,7 +9,6 @@ import { Crown, Zap } from 'lucide-react'
 
 export default function UsageStats() {
     const { userProfile } = useUserProfile()
-    
     const isPremium = isUserPremium(userProfile?.subscription_status)
     const generationsUsed = userProfile?.free_generations_used || 0
     const monthlyLimit = SUBSCRIPTION_LIMITS.FREE_MONTHLY_LIMIT

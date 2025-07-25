@@ -1,8 +1,7 @@
-// hooks/useGenerate.ts
 'use client';
-
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useUserProfile } from '@/hooks/useUserProfile';
 
 export interface GeneratedOutput {
   original: string;
@@ -11,12 +10,13 @@ export interface GeneratedOutput {
 }
 
 export const useGenerate = () => {
+  // ✅ Get refetch function from useUserProfile
+  const { refetch: refetchUserProfile } = useUserProfile();  
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedOutput, setGeneratedOutput] = useState<GeneratedOutput | null>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-
   const MAX_RETRIES = 2;
 
   const copyToClipboard = async (text: string) => {
@@ -76,14 +76,24 @@ export const useGenerate = () => {
         throw new Error(data.error || `Server error: ${response.status}`);
       }
 
+      // ✅ SUCCESS: Set the generated output
       setGeneratedOutput({
         original: description,
         generated: data.description,
         remaining: data.remaining,
       });
-
       setHasGenerated(true);
       toast.success('Professional description generated! ✨');
+
+      // ✅ CRITICAL: Refetch user profile to update usage statistics
+      try {
+        await refetchUserProfile();
+        console.log('✅ User profile refetched after generation');
+      } catch (refetchError) {
+        console.warn('⚠️ Failed to refetch user profile:', refetchError);
+        // Don't show error to user as generation was successful
+      }
+
     } catch (err) {
       console.error('Generation error:', err);
 
@@ -98,7 +108,6 @@ export const useGenerate = () => {
       const errorMessage = err instanceof Error
         ? err.message
         : 'Failed to generate description. Please try again.';
-
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {

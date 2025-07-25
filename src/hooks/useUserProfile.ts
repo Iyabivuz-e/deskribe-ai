@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useUser } from "@clerk/nextjs";
 
 export function useUserProfile() {
@@ -7,38 +7,76 @@ export function useUserProfile() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ✅ Make fetchProfile a reusable function with better error handling
+  const fetchProfile = useCallback(async () => {
+    if (!isLoaded || !isSignedIn) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      
+      const res = await fetch("/api/profile", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        // Add cache busting to ensure fresh data
+        cache: 'no-store'
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errorText}`);
+      }
+
+      const data = await res.json();
+      
+      
+      // Better data validation
+      if (data && data.user) {
+        setUserProfile(data.user);
+      } else {
+        setError('Invalid data structure received from server');
+      }
+
+    } catch (err: any) {
+      setError(err.message || "Unknown error");
+      setUserProfile(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [isLoaded, isSignedIn]);
+
+  // ✅ Auto-fetch on mount/login
   useEffect(() => {
-    const fetchProfile = async () => {
-      if (!isLoaded || !isSignedIn) return;
+    fetchProfile();
+  }, [fetchProfile]);
 
-      setLoading(true);
-      setError(null);
-
-      try {
-        const res = await fetch("/api/profile", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        }
-
-        const data = await res.json();
-        setUserProfile(data.User);
-      } catch (err: any) {
-        console.error("Profile fetch error:", err);
-        setError(err.message || "Unknown error");
-      } finally {
-        setLoading(false);
+  // ✅ Optional: Auto-refresh when window gets focus
+  useEffect(() => {
+    const handleFocus = () => {
+      if (isLoaded && isSignedIn && !loading) {
+        fetchProfile();
       }
     };
 
-    fetchProfile();
-  }, [isLoaded, isSignedIn]);
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [fetchProfile, isLoaded, isSignedIn, loading]);
 
+  // ✅ Function to update profile data locally (optimistic updates)
+  const updateProfileOptimistically = useCallback((updates: Partial<any>) => {
+    setUserProfile(prev => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...updates };
+      return updated;
+    });
+  }, []);
+
+  // ✅ Return everything needed
   return {
     isLoaded,
     isSignedIn,
@@ -46,5 +84,7 @@ export function useUserProfile() {
     userProfile, // from DB
     loading,
     error,
+    refetch: fetchProfile, // manual refresh
+    updateProfileOptimistically, // for immediate UI updates
   };
 }
