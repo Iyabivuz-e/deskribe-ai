@@ -8,13 +8,17 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import DemoDialog from "@/components/DemoDialog";
 import { useRouter } from "next/navigation";
 import { AnimatedBackground, FeatureCard, LoadingSkeleton } from "@/lib/animations/Animations";
-
+import { useUserProfile } from "@/hooks/useUserProfile";
+import Navbar from "@/components/nav/Navbar";
 
 export default function Home() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
+  const { user } = useUserProfile();
+
+
 
   useEffect(() => {
     setMounted(true);
@@ -33,7 +37,7 @@ export default function Home() {
     <>
       {isLoading && <LoadingSkeleton />}
 
-      <main className="min-h-screen relative overflow-hidden bg-gradient-to-br from-background via-background to-muted/20">
+      <main className="min-h-screen relative overflow-visible bg-gradient-to-br from-background via-background to-muted/20">
         <AnimatedBackground />
 
         {/* Noise Texture Overlay */}
@@ -46,16 +50,11 @@ export default function Home() {
         ></div>
 
         {/* Navigation */}
-        <nav className="relative z-20 flex justify-between items-center p-6 md:p-8">
-          <div className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-            Deskribe AI
-          </div>
-          <ThemeSwitcher />
-        </nav>
+        <Navbar/>
 
-        <div className="relative z-10 container max-w-7xl mx-auto px-6 md:px-8">
+        <div className="relative z-10  max-w-7xl mx-auto px-6 md:px-8">
           {/* Hero Section */}
-          <section className="text-center space-y-8 py-20 md:py-32">
+          <section className="text-center space-y-8 py-20 md:py-20">
             <div className="space-y-6">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary mb-8">
                 ✨ Powered by GPT-4
@@ -77,26 +76,27 @@ export default function Home() {
                 Perfect for freelancers, agencies, and businesses.
               </p>
             </div>
+            {user ? "" : (
+              <div className="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
+                <Button
+                  size="lg"
+                  className="group relative px-8 py-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  onClick={() => setIsDemoOpen(true)}
+                >
+                  <span className="relative z-10">Try Demo</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </Button>
 
-            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
-              <Button
-                size="lg"
-                className="group relative px-8 py-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                onClick={() => setIsDemoOpen(true)}
-              >
-                <span className="relative z-10">Try Demo</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              </Button>
-
-              <Button
-                onClick={() => handleNavigation("/sign-in")}
-                size="lg"
-                variant="outline"
-                className="px-8 py-4 border-2 border-border hover:border-primary/50 rounded-xl font-semibold transition-all duration-300 hover:bg-primary/5 hover:scale-105"
-              >
-                Sign In
-              </Button>
-            </div>
+                <Button
+                  onClick={() => handleNavigation("/sign-in")}
+                  size="lg"
+                  variant="outline"
+                  className="px-8 py-4 border-2 border-border hover:border-primary/50 rounded-xl font-semibold transition-all duration-300 hover:bg-primary/5 hover:scale-105"
+                >
+                  Sign In
+                </Button>
+              </div>
+            )}
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-8 pt-16 max-w-2xl mx-auto">
@@ -205,6 +205,8 @@ export default function Home() {
           </section>
 
           {/* CTA Section */}
+          {user? " ": (
+
           <section className="py-20 text-center">
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-3xl blur-xl"></div>
@@ -230,6 +232,7 @@ export default function Home() {
               </Card>
             </div>
           </section>
+          )}
         </div>
 
         {/* Footer */}
@@ -245,20 +248,19 @@ export default function Home() {
                 </p>
               </div>
 
-              <div>
+              {/* <div>
                 <h4 className="font-semibold mb-4">Product</h4>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li><a href="#" className="hover:text-primary transition-colors">Features</a></li>
                   <li><a href="#" className="hover:text-primary transition-colors">Pricing</a></li>
                   <li><a href="#" className="hover:text-primary transition-colors">API</a></li>
                 </ul>
-              </div>
+              </div> */}
 
               <div>
                 <h4 className="font-semibold mb-4">Support</h4>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li><a href="#" className="hover:text-primary transition-colors">Help Center</a></li>
-                  <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
                   <li><a href="#" className="hover:text-primary transition-colors">Privacy</a></li>
                 </ul>
               </div>

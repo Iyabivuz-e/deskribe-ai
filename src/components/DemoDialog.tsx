@@ -45,7 +45,7 @@ const DemoDialog = ({
 
   const handleSignUp = () => {
     onOpenChange(false);
-    router.push("/signup");
+    router.push("/sign-up");
   };
 
   if (!mounted) return null;
