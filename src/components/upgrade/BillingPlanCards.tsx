@@ -1,26 +1,148 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge, Check, Sparkles } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useUserProfile } from '@/hooks/useUserProfile';
+import { SUBSCRIPTION_PLANS, STRIPE_PRICE_IDS } from '@/lib/plans';
 
 export default function BillingPlanCards() {
     const [isUpgrading, setIsUpgrading] = useState(false);
+    const [isManaging, setIsManaging] = useState(false);
+    const [billingCycle, setBillingCycle] = useState('monthly');
+    const { userProfile, loading } = useUserProfile();
+    
+    const isPremium = userProfile?.subscription_status === 'premium';
+    const isFree = !isPremium;
+    
+    // Get pricing based on billing cycle
+    const premiumPrice = billingCycle === 'monthly' ? 19 : Math.floor(190 / 12);
+    const yearlyDiscount = billingCycle === 'yearly' ? Math.round(((19 * 12 - 190) / (19 * 12)) * 100) : 0;
 
-    // Handle upgrade if not premium.
+    // Handle upgrade to premium
     const handleUpgrade = async () => {
+        if (!userProfile) {
+            alert("Please sign in to upgrade");
+            return;
+        }
+
         setIsUpgrading(true);
         try {
-            // Simulate Stripe checkout
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-            alert("Stripe checkout would open here!");
+            const priceId = billingCycle === 'monthly' 
+                ? STRIPE_PRICE_IDS.PREMIUM_MONTHLY 
+                : STRIPE_PRICE_IDS.PREMIUM_YEARLY;
+
+            const response = await fetch('/api/create-checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    priceId: priceId,
+                    billingCycle: billingCycle
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to create checkout session');
+            }
+
+            // Redirect to Stripe checkout
+            if (data.url) {
+                window.location.href = data.url;
+            } else {
+                throw new Error('No checkout URL received');
+            }
+        } catch (error) {
+            console.error('Upgrade error:', error);
+            alert(error.message || 'Failed to start upgrade process. Please try again.');
         } finally {
             setIsUpgrading(false);
         }
     };
+
+    // Handle manage subscription (customer portal)
+    const handleManageSubscription = async () => {
+        if (!userProfile?.stripe_customer_id) {
+            alert("No subscription found to manage");
+            return;
+        }
+
+        setIsManaging(true);
+        try {
+            const response = await fetch('/api/manage-subscription', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to open customer portal');
+            }
+
+            // Redirect to Stripe customer portal
+            if (data.url) {
+                window.location.href = data.url;
+            } else {
+                throw new Error('No portal URL received');
+            }
+        } catch (error) {
+            console.error('Manage subscription error:', error);
+            alert(error.message || 'Failed to open subscription management. Please try again.');
+        } finally {
+            setIsManaging(false);
+        }
+    };
+
+    // Show loading state while user profile is being fetched
+    if (loading) {
+        return (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
+                <div className="h-80 bg-gray-200 rounded-lg"></div>
+                <div className="h-80 bg-gray-200 rounded-lg"></div>
+            </div>
+        );
+    }
+
     return (
         <>
+            {/* Billing Cycle Toggle */}
+            <div className="col-span-full flex justify-center mb-8">
+                <div className="flex items-center bg-muted rounded-lg p-1">
+                    <button
+                        onClick={() => setBillingCycle('monthly')}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                            billingCycle === 'monthly'
+                                ? 'bg-background text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        Monthly
+                    </button>
+                    <button
+                        onClick={() => setBillingCycle('yearly')}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-all relative ${
+                            billingCycle === 'yearly'
+                                ? 'bg-background text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        Yearly
+                        {billingCycle === 'yearly' && (
+                            <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-1 rounded">
+                                Save {yearlyDiscount}%
+                            </span>
+                        )}
+                    </button>
+                </div>
+            </div>
+
             {/* Free Plan */}
             <Card className="relative">
                 <CardHeader>
@@ -35,8 +157,8 @@ export default function BillingPlanCards() {
                 <CardContent className="space-y-4">
                     <ul className="space-y-2">
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />3 AI
-                            generations per month
+                            <Check className="h-4 w-4 text-green-500" />
+                            3 AI generations per month
                         </li>
                         <li className="flex items-center gap-2">
                             <Check className="h-4 w-4 text-green-500" />
@@ -47,8 +169,12 @@ export default function BillingPlanCards() {
                             Copy to clipboard
                         </li>
                     </ul>
-                    <Button variant="outline" className="w-full" disabled>
-                        Current Plan
+                    <Button 
+                        variant="outline" 
+                        className="w-full" 
+                        disabled={isFree}
+                    >
+                        {isFree ? 'Current Plan' : 'Downgrade'}
                     </Button>
                 </CardContent>
             </Card>
@@ -56,7 +182,7 @@ export default function BillingPlanCards() {
             {/* Premium Plan */}
             <Card className="relative border-2 border-primary">
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <Badge className="bg-primary text-primary-foreground">
+                    <Badge className="bg-primary text-primary-foreground px-3 py-1">
                         <Sparkles className="h-3 w-3 mr-1" />
                         Recommended
                     </Badge>
@@ -64,10 +190,15 @@ export default function BillingPlanCards() {
                 <CardHeader>
                     <CardTitle className="text-xl">Premium Plan</CardTitle>
                     <div className="text-3xl font-bold">
-                        $19
+                        ${premiumPrice}
                         <span className="text-sm font-normal text-muted-foreground">
-                            /month
+                            /{billingCycle === 'monthly' ? 'month' : 'month'}
                         </span>
+                        {billingCycle === 'yearly' && (
+                            <div className="text-sm text-green-600 font-normal">
+                                Billed ${190} yearly
+                            </div>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -93,23 +224,43 @@ export default function BillingPlanCards() {
                             Export to multiple formats
                         </li>
                     </ul>
-                    <Button
-                        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-                        onClick={handleUpgrade}
-                        disabled={isUpgrading}
-                    >
-                        {isUpgrading ? (
-                            <>
-                                <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                                Processing...
-                            </>
-                        ) : (
-                            <>
-                                <Sparkles className="mr-2 h-4 w-4" />
-                                Upgrade to Premium
-                            </>
-                        )}
-                    </Button>
+                    
+                    {/* Show different buttons based on subscription status */}
+                    {isPremium ? (
+                        <Button
+                            variant="outline"
+                            className="w-full"
+                            onClick={handleManageSubscription}
+                            disabled={isManaging}
+                        >
+                            {isManaging ? (
+                                <>
+                                    <Sparkles className="mr-2 h-4 w-4 animate-spin" />
+                                    Loading...
+                                </>
+                            ) : (
+                                'Manage Subscription'
+                            )}
+                        </Button>
+                    ) : (
+                        <Button
+                            className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                            onClick={handleUpgrade}
+                            disabled={isUpgrading}
+                        >
+                            {isUpgrading ? (
+                                <>
+                                    <Sparkles className="mr-2 h-4 w-4 animate-spin" />
+                                    Processing...
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="mr-2 h-4 w-4" />
+                                    Upgrade to Premium
+                                </>
+                            )}
+                        </Button>
+                    )}
                 </CardContent>
             </Card>
         </>

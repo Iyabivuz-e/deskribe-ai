@@ -4,9 +4,11 @@ import Link from 'next/link'
 import { useUserProfile } from '@/hooks/useUserProfile'
 import { ThemeSwitcher } from '../theme-switcher'
 import { Menu, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 export default function Navbar() {
   const { user } = useUserProfile()
+  const router = useRouter()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const toggleMobileMenu = () => {
@@ -59,12 +61,7 @@ export default function Navbar() {
               ) : (
                 <div className="flex items-center space-x-2">
                   <Button 
-                    variant="ghost" 
-                    className="text-foreground/80 hover:text-primary hover:bg-primary/10"
-                  >
-                    Sign In
-                  </Button>
-                  <Button 
+                    onClick={() => router.push('sign-in')}
                     variant="default"
                     className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all duration-200"
                   >

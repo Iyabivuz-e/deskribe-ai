@@ -1,0 +1,58 @@
+// lib/plans.ts
+import { 
+  Zap, 
+  FileText, 
+  Sparkles, 
+  Clock, 
+  TrendingUp, 
+  Headphones, 
+  Download, 
+  Users 
+} from 'lucide-react';
+import { SubscriptionPlan } from '@/types/stripe';
+
+export const STRIPE_PRICE_IDS = {
+  PREMIUM_MONTHLY: process.env.NEXT_PUBLIC_STRIPE_PREMIUM_MONTHLY_PRICE_ID!,
+  PREMIUM_YEARLY: process.env.NEXT_PUBLIC_STRIPE_PREMIUM_YEARLY_PRICE_ID!,
+} as const;
+
+export const SUBSCRIPTION_PLANS: Record<string, SubscriptionPlan> = {
+  free: {
+    id: 'free',
+    name: "Free",
+    price: { monthly: 0, yearly: 0 },
+    stripePriceIds: {},
+    description: "Perfect for trying out Deskribe AI",
+    features: [
+      { icon: Zap, text: "3 AI generations per month" },
+      { icon: FileText, text: "Basic invoice line items" },
+      { icon: null, text: "Copy to clipboard" },
+      { icon: Headphones, text: "Email support" },
+    ],
+    limitations: [
+      "Limited to 3 generations",
+      "No history tracking", 
+      "Basic support only",
+    ],
+  },
+  premium: {
+    id: 'premium',
+    name: "Premium",
+    price: { monthly: 15, yearly: 150 },
+    stripePriceIds: {
+      monthly: STRIPE_PRICE_IDS.PREMIUM_MONTHLY,
+      yearly: STRIPE_PRICE_IDS.PREMIUM_YEARLY,
+    },
+    description: "For professionals who need unlimited access",
+    features: [
+      { icon: Sparkles, text: "Unlimited AI generations" },
+      { icon: FileText, text: "Advanced line item customization" },
+      { icon: Clock, text: "Generation history & templates" },
+      { icon: TrendingUp, text: "Industry-specific optimization" },
+      { icon: Headphones, text: "Priority support" },
+      { icon: Download, text: "Export to multiple formats" },
+      { icon: Users, text: "Team collaboration (coming soon)" },
+    ],
+    popular: true,
+  },
+};
