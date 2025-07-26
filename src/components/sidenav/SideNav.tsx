@@ -15,7 +15,7 @@ import { Button } from "../ui/button";
 import { Separator } from "../ui/separator";
 import { useClerk } from "@clerk/nextjs";
 
-type TabKey = "generator" | "upgrade" | "billing" | "settings";
+export type TabKey = "generator" | "upgrade" | "billing" | "settings";
 
 interface NavItem {
   id: TabKey;
@@ -23,6 +23,8 @@ interface NavItem {
   icon: LucideIcon;
   accent: string;
 }
+
+
 
 interface SideBarNavProps {
   activeTab: TabKey;

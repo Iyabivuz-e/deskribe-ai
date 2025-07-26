@@ -41,7 +41,7 @@ import BillingPlanCards from "@/components/upgrade/BillingPlanCards";
 import { useGenerate } from "@/hooks/useGenerator";
 import PreviousGenerations from "@/components/history/PreviousGenerations";
 import { useClerk } from "@clerk/nextjs";
-import SideBarNav from "@/components/sidenav/SideNav";
+import SideBarNav, { TabKey } from "@/components/sidenav/SideNav";
 import OutputCard from "@/components/OutputCard";
 import { AnimatedBackground, DashboardSkeleton } from "@/lib/animations/Animations";
 import { isUserPremium, SUBSCRIPTION_LIMITS } from "@/lib/constants";
@@ -83,7 +83,10 @@ import UpgradePremiumFooter from "@/components/upgrade/UpgradePremiumFooter";
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true); // Default to collapsed (icon-only)
-  const [activeTab, setActiveTab] = useState("generator");
+  // const [activeTab, setActiveTab] = useState("generator");
+
+const [activeTab, setActiveTab] = useState<TabKey>("generator");
+
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { user, userProfile } = useUserProfile();
