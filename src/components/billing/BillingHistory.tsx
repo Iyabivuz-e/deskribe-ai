@@ -25,7 +25,7 @@ export default function BillingHistory() {
                                 </div>
                                 <div className="text-right">
                                     <p className="font-medium">$19.00</p>
-                                    <Badge variant="outline" className="text-xs">
+                                    <Badge className="text-xs">
                                         Paid
                                     </Badge>
                                 </div>
@@ -39,7 +39,7 @@ export default function BillingHistory() {
                                 </div>
                                 <div className="text-right">
                                     <p className="font-medium">$19.00</p>
-                                    <Badge variant="outline" className="text-xs">
+                                    <Badge className="text-xs">
                                         Paid
                                     </Badge>
                                 </div>
