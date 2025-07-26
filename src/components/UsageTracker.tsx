@@ -28,19 +28,18 @@ export default function UsageTracker({
   isPremium = false,
   onUpgradeClick,
 }: UsageTrackerProps) {
-  // Safe calculations with proper bounds checking
   const safeUsedGenerations = Math.max(0, usedGenerations);
   const safeMaxGenerations = isPremium ? -1 : Math.max(1, maxGenerations);
-  
-  const remaining = isPremium 
-    ? "Unlimited" 
+
+  const remaining: number | 'Unlimited' = isPremium
+    ? 'Unlimited'
     : Math.max(0, safeMaxGenerations - safeUsedGenerations);
-    
-  const usagePercent = isPremium 
-    ? 0 
+
+  const usagePercent = isPremium
+    ? 0
     : safeMaxGenerations > 0
-      ? Math.min((safeUsedGenerations / safeMaxGenerations) * 100, 100)
-      : 0;
+    ? Math.min((safeUsedGenerations / safeMaxGenerations) * 100, 100)
+    : 0;
 
   const getUsageColor = () => {
     if (isPremium) return 'text-green-600 dark:text-green-400';
@@ -56,26 +55,30 @@ export default function UsageTracker({
   };
 
   const getStatusMessage = () => {
-    if (isPremium) return "Unlimited generations available!";
+    if (isPremium) return 'Unlimited generations available!';
     if (remaining === 0) return "You've reached your free limit!";
-    if (remaining === 1) return 'Last generation remaining';
+    if (typeof remaining === 'number' && remaining === 1)
+      return 'Last generation remaining';
     return `${remaining} of ${safeMaxGenerations} generations left`;
   };
 
   const getStatusIcon = () => {
     if (isPremium) return <Crown className="h-4 w-4 text-green-500" />;
-    if (remaining === 0) return <AlertTriangle className="h-4 w-4 text-red-500" />;
-    if (remaining <= 1) return <Info className="h-4 w-4 text-orange-500" />;
+    if (remaining === 0)
+      return <AlertTriangle className="h-4 w-4 text-red-500" />;
+    if (typeof remaining === 'number' && remaining <= 1)
+      return <Info className="h-4 w-4 text-orange-500" />;
     return <CheckCircle className="h-4 w-4 text-primary" />;
   };
 
+  const isRemainingCritical =
+    typeof remaining === 'number' && remaining <= 1;
+
   return (
     <Card className="container relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-2xl max-w-sm w-full">
-      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-60"></div>
 
       <CardContent className="relative p-6 space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
@@ -96,7 +99,7 @@ export default function UsageTracker({
                 Usage Tracker
               </h3>
               <p className="text-xs text-muted-foreground">
-                {isPremium ? "Premium Plan" : "Monthly limit"}
+                {isPremium ? 'Premium Plan' : 'Monthly limit'}
               </p>
             </div>
           </div>
@@ -137,7 +140,7 @@ export default function UsageTracker({
             <div className="grid grid-cols-2 gap-4">
               <div className="text-center p-3 bg-muted/20 rounded-xl border border-border/30">
                 <div className={`text-2xl font-bold ${getUsageColor()}`}>
-                  {typeof remaining === 'number' ? remaining : remaining}
+                  {remaining}
                 </div>
                 <div className="text-xs text-muted-foreground">Remaining</div>
               </div>
@@ -154,7 +157,7 @@ export default function UsageTracker({
               className={`p-3 rounded-xl border ${
                 remaining === 0
                   ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/30'
-                  : remaining <= 1
+                  : isRemainingCritical
                   ? 'bg-orange-50 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800/30'
                   : 'bg-primary/5 border-primary/20'
               }`}
@@ -165,7 +168,7 @@ export default function UsageTracker({
                   className={
                     remaining === 0
                       ? 'text-red-600 dark:text-red-400'
-                      : remaining <= 1
+                      : isRemainingCritical
                       ? 'text-orange-600 dark:text-orange-400'
                       : 'text-primary'
                   }
@@ -209,8 +212,7 @@ export default function UsageTracker({
                 Enjoy full access to all features with your premium plan.
               </p>
             </div>
-            
-            {/* Optional: Show total generations used for premium users */}
+
             <div className="text-center p-3 bg-muted/20 rounded-xl border border-border/30">
               <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {safeUsedGenerations}
