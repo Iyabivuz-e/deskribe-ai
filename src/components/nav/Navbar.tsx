@@ -3,7 +3,7 @@ import { Button } from '../ui/button'
 import Link from 'next/link'
 import { useUserProfile } from '@/hooks/useUserProfile'
 import { ThemeSwitcher } from '../theme-switcher'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Sparkles } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 export default function Navbar() {
@@ -20,13 +20,23 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/40 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav className="sticky top-0  z-50 bg-background/80 backdrop-blur-xl border-b border-border/40 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex justify-between items-center h-16 md:h-18">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <Link href="/" className="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary via-primary/90 to-primary/70 bg-clip-text text-transparent hover:from-primary/90 hover:to-primary transition-all duration-300">
-              Deskribe AI
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="relative">
+                <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 dark:from-black dark:to-slate-900 flex items-center justify-center shadow-lg border border-primary/20 dark:border-slate-600 group-hover:scale-105 transition-transform duration-200">
+                  <Sparkles className="h-5 w-5 text-white dark:text-yellow-300 drop-shadow-sm" />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60 group-hover:opacity-80 transition-opacity duration-200"></div>
+              </div>
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent group-hover:from-primary group-hover:to-primary/80 transition-all duration-300">
+                  Deskribe AI
+                </h1>
+              </div>
             </Link>
           </div>
 

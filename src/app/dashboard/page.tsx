@@ -46,6 +46,39 @@ import OutputCard from "@/components/OutputCard";
 import { AnimatedBackground, DashboardSkeleton } from "@/lib/animations/Animations";
 import { isUserPremium, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 import UpgradePremiumFooter from "@/components/upgrade/UpgradePremiumFooter";
+// import { Metadata } from 'next'
+
+// export const metadata: Metadata = {
+//   title: 'Dashboard - Generate Professional Invoice Line Items',
+//   description: 'Access your AI-powered invoice generator dashboard. Create professional line items, view generation history, and manage your account.',
+//   keywords: [
+//     'invoice dashboard',
+//     'AI generator',
+//     'invoice management',
+//     'billing dashboard',
+//     'line item generator'
+//   ],
+//   openGraph: {
+//     title: 'Dashboard - Deskribe AI',
+//     description: 'Access your AI-powered invoice generator dashboard',
+//     url: 'http://localhost:3000/dashboard',
+//     images: [
+//       {
+//         url: '/og-dashboard.png',
+//         width: 1200,
+//         height: 630,
+//         alt: 'Deskribe AI Dashboard',
+//       }
+//     ],
+//   },
+//   twitter: {
+//     title: 'Dashboard - Deskribe AI',
+//     description: 'Access your AI-powered invoice generator dashboard',
+//   },
+//   alternates: {
+//     canonical: 'http://localhost:3000/dashboard',
+//   }
+// }
 
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

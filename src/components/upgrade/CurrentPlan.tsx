@@ -16,7 +16,7 @@ export default function CurrentPlan() {
                     <CardTitle>Current Plan</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between max-md:flex-col max-md:gap-4">
                         <div>
                             <h3 className="text-lg font-semibold">
                                 {isUserPremium(userProfile?.subscription_status) ? "Premium Plan" : "Free Plan"}
@@ -28,9 +28,15 @@ export default function CurrentPlan() {
                             </p>
                         </div>
                         {isUserPremium(userProfile?.subscription_status) ? (
-                            <Badge className="bg-gradient-to-r from-indigo-500 to-purple-600">
-                                <Sparkles className="h-3 w-3 mr-1" /> Premium
-                            </Badge>
+                            <div className="flex items-center space-x-2 max-sm:flex-col max-sm:gap-2">
+                                <Button className="bg-gradient-to-r from-indigo-500 to-purple-600">
+                                    Premium
+                                    {/* <Button variant="outline">Cancel Subscription</Button> */}
+
+                                </Button>
+                                <Button variant="destructive">Cancel Subscription</Button>
+
+                            </div>
                         ) : (
                             // <Badge variant="outline">Free</Badge>
                             <Button variant="outline">Free</Button>

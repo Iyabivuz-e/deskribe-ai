@@ -32,42 +32,40 @@ const SideBarNav = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen, isCo
                 <div className="flex-1 p-6">
                     {/* Logo Section */}
                     <div className={`flex items-center mb-8 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-                        {!isCollapsed && (
-                            <div className="flex items-center gap-3">
-                                <div className="relative">
-                                    <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center">
-                                        <Sparkles className="h-5 w-5 text-white" />
-                                    </div>
-                                    <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 rounded-2xl blur opacity-60"></div>
-                                </div>
-                                <div>
-                                    <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                                        Deskribe AI
-                                    </h1>
-                                    <p className="text-xs text-muted-foreground">Dashboard</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {isCollapsed && (
-                            <div className="relative">
-                                <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center">
-                                    <Sparkles className="h-5 w-5 text-white" />
-                                </div>
-                                <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 rounded-2xl blur opacity-60"></div>
-                            </div>
-                        )}
-
-                        {/* Close button only shows on mobile */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className={`hover:bg-muted/50 rounded-xl md:hidden ${isCollapsed ? 'hidden' : ''}`}
-                            onClick={() => setSidebarOpen(false)}
-                        >
-                            <X className="h-5 w-5" />
-                        </Button>
-                    </div>
+  {!isCollapsed && (
+    <div className="flex items-center gap-3">
+      <div className="relative">
+        <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 dark:from-black dark:to-slate-900 flex items-center justify-center shadow-lg border border-primary/20 dark:border-slate-600">
+          <Sparkles className="h-5 w-5 text-white dark:text-yellow-300 drop-shadow-sm" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60"></div>
+      </div>
+      <div>
+        <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+          Deskribe AI
+        </h1>
+        <p className="text-xs text-muted-foreground">Dashboard</p>
+      </div>
+    </div>
+  )}
+  {isCollapsed && (
+    <div className="relative">
+      <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 dark:from-black dark:to-slate-900 flex items-center justify-center shadow-lg border border-primary/20 dark:border-slate-600">
+        <Sparkles className="h-5 w-5 text-white dark:text-yellow-300 drop-shadow-sm" />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60"></div>
+    </div>
+  )}
+  {/* Close button only shows on mobile */}
+  <Button
+    variant="ghost"
+    size="icon"
+    className={`hover:bg-muted/50 rounded-xl md:hidden ${isCollapsed ? 'hidden' : ''}`}
+    onClick={() => setSidebarOpen(false)}
+  >
+    <X className="h-5 w-5" />
+  </Button>
+</div>
 
                     {/* Navigation */}
                     <nav className="space-y-2">
