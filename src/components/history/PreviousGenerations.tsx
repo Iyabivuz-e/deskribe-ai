@@ -202,7 +202,7 @@ const HistoryItem = ({ hist, onCopy, onDelete, onEdit }: HistoryItemProps) => {
   );
 };
 
-export default function PreviousGenerations(): History {
+export default function PreviousGenerations() {
   const [history, setHistory] = useState<History[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
