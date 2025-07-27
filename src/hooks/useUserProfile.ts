@@ -3,6 +3,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { useUser } from "@clerk/nextjs";
 
+// interface UserProfile {
+//   id: string;
+//   name: string;
+//   email: string;
+//   age?: number;
+// }
+
+
 export function useUserProfile() {
   const { isLoaded, isSignedIn, user } = useUser();
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -71,7 +79,7 @@ export function useUserProfile() {
 
   // ✅ Function to update profile data locally (optimistic updates)
   const updateProfileOptimistically = useCallback((updates: Partial<any>) => {
-    setUserProfile(prev => {
+    setUserProfile((prev:any) => {
       if (!prev) return prev;
       const updated = { ...prev, ...updates };
       return updated;
