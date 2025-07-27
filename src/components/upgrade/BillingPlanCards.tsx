@@ -33,7 +33,7 @@ export default function BillingPlanCards() {
                 ? STRIPE_PRICE_IDS.PREMIUM_MONTHLY 
                 : STRIPE_PRICE_IDS.PREMIUM_YEARLY;
 
-            const response = await fetch('/api/create-checkout', {
+            const response = await fetch('api/create-checkout', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -73,7 +73,7 @@ export default function BillingPlanCards() {
 
         setIsManaging(true);
         try {
-            const response = await fetch('/api/manage-subscription', {
+            const response = await fetch('api/manage-subscription', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
