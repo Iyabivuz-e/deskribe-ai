@@ -56,7 +56,7 @@ export default function BillingPlanCards() {
             } else {
                 throw new Error('No checkout URL received');
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Upgrade error:', error);
             alert(error.message || 'Failed to start upgrade process. Please try again.');
         } finally {
@@ -92,7 +92,7 @@ export default function BillingPlanCards() {
             } else {
                 throw new Error('No portal URL received');
             }
-        } catch (error) {
+        } catch (error:any) {
             console.error('Manage subscription error:', error);
             alert(error.message || 'Failed to open subscription management. Please try again.');
         } finally {

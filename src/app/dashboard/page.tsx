@@ -168,7 +168,7 @@ const [activeTab, setActiveTab] = useState<TabKey>("generator");
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 relative overflow-hidden">
       <AnimatedBackground />
 
-      <div className="relative z-10 min-h-screen">
+      <div className=" z-10 min-h-screen">
         {/* Mobile Sidebar Overlay */}
         {sidebarOpen && (
           <div
