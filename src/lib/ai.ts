@@ -50,7 +50,7 @@ Generate the professional invoice line item now:`;
         // Remove any unwanted prefixes or suffixes that the model might add
         cleanedResponse = cleanedResponse
             .replace(/^(Output:|Result:|Invoice Item:|Line Item:)\s*/i, '')
-            .replace(/\n.*$/s, '') // Remove everything after first line break
+            .replace(/\n[\s\S]*$/, '') // Remove everything after first line break
             .trim();
 
         // Ensure minimum quality - if response is too short or generic, provide fallback

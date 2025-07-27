@@ -4,7 +4,9 @@ import { Card, CardContent } from '../ui/card'
 import { ArrowRight, Crown, Sparkles } from 'lucide-react'
 import { Button } from '../ui/button'
 
-export default function UpgradePremiumFooter({ isUpgrading, handleUpgrade }) {
+export default function UpgradePremiumFooter({ isUpgrading, handleUpgrade }: {
+    isUpgrading: boolean
+    handleUpgrade: () => void}) {
     return (
         <div className='flex flex-col gap-2'>
             <p>Upgrade to premium for more features!</p>
