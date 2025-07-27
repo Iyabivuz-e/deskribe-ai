@@ -2,62 +2,67 @@ import { NextResponse } from "next/server";
 import getCurrentUserProfile from "@/lib/auth";
 import { clerkClient, auth } from "@clerk/nextjs/server";
 import prisma from "@/lib/prisma";
-export async function GET() {
-  try {
-    const user = await getCurrentUserProfile();
-    
-    // Check if user exists
-    if (!user) {
-      return NextResponse.json(
-        { error: "Unauthorized - No user found" },
-        { status: 401 }
-      );
-    }
 
-    // ✅ Return ALL necessary user information for the app
-    const fullUserProfile = {
-      id: user.id,
-      email: user.email,
-      clerkId: user.clerk_user_id, 
-      subscription_status: user.subscription_status || 'free',
-      free_generations_used: user.free_generations_used || 0,
-      created_at: user.created_at,
-      updated_at: user.updated_at,
+//ONLY FOR ADMIN
+
+// export async function GET() {
+//   try {
+//     const user = await getCurrentUserProfile();
+    
+//     // Check if user exists
+//     if (!user) {
+//       return NextResponse.json(
+//         { error: "Unauthorized - No user found" },
+//         { status: 401 }
+//       );
+//     }
+
+//     // ✅ Return ALL necessary user information for the app
+//     const fullUserProfile = {
+//       id: user.id,
+//       email: user.email,
+//       clerkId: user.clerk_user_id, 
+//       subscription_status: user.subscription_status || 'free',
+//       free_generations_used: user.free_generations_used || 0,
+//       created_at: user.created_at,
+//       updated_at: user.updated_at,
      
-    };
+//     };
 
-    return NextResponse.json(
-      { 
-        success: true,
-        user: fullUserProfile 
-      },
-      { status: 200 }
-    );
+//     return NextResponse.json(
+//       { 
+//         success: true,
+//         user: fullUserProfile 
+//       },
+//       { status: 200 }
+//     );
 
-  } catch (error) {
-    console.error("Error fetching user profile:", error);
+//   } catch (error) {
+//     console.error("Error fetching user profile:", error);
     
-    // Check if it's an authentication error
-    if (error instanceof Error && error.message.includes('auth')) {
-      return NextResponse.json(
-        { 
-          success: false,
-          error: "Authentication failed" 
-        },
-        { status: 401 }
-      );
-    }
+//     // Check if it's an authentication error
+//     if (error instanceof Error && error.message.includes('auth')) {
+//       return NextResponse.json(
+//         { 
+//           success: false,
+//           error: "Authentication failed" 
+//         },
+//         { status: 401 }
+//       );
+//     }
 
-    return NextResponse.json(
-      { 
-        success: false,
-        error: "Internal server error" 
-      },
-      { status: 500 }
-    );
-  }
-}
+//     return NextResponse.json(
+//       { 
+//         success: false,
+//         error: "Internal server error" 
+//       },
+//       { status: 500 }
+//     );
+//   }
+// }
 // ***********************************
+
+
 export async function DELETE() {
     let clerkDeletionSucceeded = false;
 
