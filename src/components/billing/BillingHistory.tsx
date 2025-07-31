@@ -4,6 +4,7 @@ import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Badge } from 'lucide-react'
 import { useUserProfile } from '@/hooks/useUserProfile'
+// import { useUserProfile } from '@/hooks/useUserProfile'
 
 export default function BillingHistory() {
     const { userProfile } = useUserProfile()

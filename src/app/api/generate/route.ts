@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateInvoiceWithOllama } from "@/lib/ai";
-import getCurrentUserProfile from "@/lib/auth";
 import { PrismaClient } from "@/generated/prisma";
 import { canUserGenerate, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 
@@ -8,10 +7,43 @@ export async function POST(request: NextRequest) {
     const prisma = new PrismaClient();
 
     try {
-        const userProfile = await getCurrentUserProfile();
+        // Use getAuth from request instead of auth() to avoid server-only issues
+        const { getAuth } = await import("@clerk/nextjs/server");
+        const { userId } = getAuth(request);
 
-        if (!userProfile) {
+        if (!userId) {
             return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+        }
+
+        // Try to find existing user profile
+        let userProfile = await prisma.userProfile.findUnique({
+            where: { clerk_user_id: userId }
+        });
+
+        // If user doesn't exist in database, create them automatically
+        if (!userProfile) {
+            console.log(`Creating new user profile for Clerk user: ${userId}`);
+
+            // Get user details from Clerk
+            const { currentUser } = await import("@clerk/nextjs/server");
+            const clerkUser = await currentUser();
+
+            if (!clerkUser) {
+                console.error('Could not fetch user details from Clerk');
+                return NextResponse.json({ error: "Could not fetch user details" }, { status: 500 });
+            }
+
+            // Create user profile in database
+            userProfile = await prisma.userProfile.create({
+                data: {
+                    clerk_user_id: userId,
+                    email: clerkUser.emailAddresses[0]?.emailAddress || '',
+                    subscription_status: 'free',
+                    free_generations_used: 0,
+                }
+            });
+
+            console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
         }
 
         const { input, industry } = await request.json();

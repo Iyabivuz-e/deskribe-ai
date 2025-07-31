@@ -2,6 +2,7 @@
 import React from 'react'
 import UsageTracker from './UsageTracker'
 import { useUserProfile } from '@/hooks/useUserProfile'
+// import { useUserProfile } from '@/hooks/useUserProfile'
 
 export default function DashboardHero() {
     const { user, userProfile } = useUserProfile()

@@ -1,59 +1,79 @@
-import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { NextResponse, NextRequest } from "next/server";
 
-// Dynamic imports to avoid build-time issues
-async function getDependencies() {
+export async function GET(request: NextRequest) {
   try {
-    const [
-      { default: getCurrentUserProfile },
-      { clerkClient },
-      { default: prisma }
-    ] = await Promise.all([
-      import("@/lib/auth"),
-      import("@clerk/nextjs/server"),
-      import("@/lib/prisma")
-    ]);
-    
-    return { getCurrentUserProfile, clerkClient, prisma };
-  } catch (error) {
-    console.error('Failed to import dependencies:', error);
-    throw new Error('Service initialization failed');
-  }
-}
+    // Use getAuth from request instead of auth() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
 
-export async function GET() {
-  try {
-    // Check authentication first (this is safe during build)
-    const { userId } = await auth();
     if (!userId) {
       return NextResponse.json(
-        { error: "Unauthorized - No user found" },
+        { error: "Unauthorized - No valid user session" },
         { status: 401 }
       );
     }
 
-    // Import dependencies dynamically
-    const { getCurrentUserProfile } = await getDependencies();
+    // Import prisma and currentUser separately
+    const [
+      { currentUser },
+      { default: prisma }
+    ] = await Promise.all([
+      import("@clerk/nextjs/server"),
+      import("@/lib/prisma")
+    ]);
+
+    // Try to find existing user profile
+    let user = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    // If user doesn't exist in database, create them automatically
+    if (!user) {
+      console.log(`Creating new user profile for Clerk user: ${userId}`);
+
+      // Get user details from Clerk
+      const clerkUser = await currentUser();
+
+      if (!clerkUser) {
+        console.error('Could not fetch user details from Clerk');
+        return NextResponse.json(
+          { error: "Could not fetch user details" },
+          { status: 500 }
+        );
+      }
+
+      // Create user profile in database
+      user = await prisma.userProfile.create({
+        data: {
+          clerk_user_id: userId,
+          email: clerkUser.emailAddresses[0]?.emailAddress || '',
+          subscription_status: 'free',
+          free_generations_used: 0,
+        }
+      });
+
+      console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
+    }
+
+    console.log(user)
     
-    const user = await getCurrentUserProfile();
-    
-    // Check if user exists
+    // Check if user exists in database
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized - No user found" },
-        { status: 401 }
+        { error: "User profile not found" },
+        { status: 404 }
       );
     }
 
     // ✅ Return ALL necessary user information for the app
     const fullUserProfile = {
-      id: user.id,
-      email: user.email,
-      clerkId: user.clerk_user_id, 
-      subscription_status: user.subscription_status || 'free',
-      free_generations_used: user.free_generations_used || 0,
-      created_at: user.created_at,
-      updated_at: user.updated_at,
+      id: user?.id,
+      email: user?.email,
+      clerkId: user?.clerk_user_id, 
+      subscription_status: user?.subscription_status || 'free',
+      free_generations_used: user?.free_generations_used || 0,
+      created_at: user?.created_at,
+      updated_at: user?.updated_at,
     };
 
     return NextResponse.json(
@@ -78,16 +98,6 @@ export async function GET() {
           { status: 401 }
         );
       }
-      
-      if (error.message.includes('Service initialization failed')) {
-        return NextResponse.json(
-          { 
-            success: false,
-            error: "Service temporarily unavailable" 
-          },
-          { status: 503 }
-        );
-      }
     }
 
     return NextResponse.json(
@@ -100,12 +110,11 @@ export async function GET() {
   }
 }
 
-export async function DELETE() {
-  let clerkDeletionSucceeded = false;
-
+export async function DELETE(request: NextRequest) {
   try {
-    // Step 1: Get current authenticated user (from Clerk)
-    const { userId } = await auth();
+    // Use getAuth from request instead of auth() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
 
     if (!userId) {
       return NextResponse.json(
@@ -114,28 +123,30 @@ export async function DELETE() {
       );
     }
 
-    // Import dependencies dynamically
-    const { clerkClient, prisma } = await getDependencies();
+    // Import prisma
+    const { default: prismaClient } = await import("@/lib/prisma");
 
-    // Step 2: Confirm user exists in Clerk
-    let clerkUser;
-    try {
-      const client = await clerkClient();
-      clerkUser = await client.users.getUser(userId);
-    } catch (err) {
-      console.error(`Clerk user not found for ID: ${userId}`);
+    // Find user profile
+    const user = await prismaClient.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    if (!user) {
       return NextResponse.json(
-        { error: "User not found in Clerk." },
-        { status: 404 }
+        { error: "Unauthorized - No valid user session" },
+        { status: 401 }
       );
     }
 
-    // Step 3: Try to delete from Clerk
+    // Import Clerk client and Prisma
+    const { clerkClient } = await import("@clerk/nextjs/server");
+    const { default: prisma } = await import("@/lib/prisma");
+
+    // Step 1: Try to delete from Clerk using the clerk_user_id from your DB
     try {
       const client = await clerkClient();
-      await client.users.deleteUser(userId);
-      clerkDeletionSucceeded = true;
-      console.log(`Successfully deleted Clerk user: ${userId}`);
+      await client.users.deleteUser(user.clerk_user_id);
+      console.log(`Successfully deleted Clerk user: ${user.clerk_user_id}`);
     } catch (err) {
       console.error("Failed to delete user from Clerk:", err);
       return NextResponse.json(
@@ -144,56 +155,49 @@ export async function DELETE() {
       );
     }
 
-    // Step 4: Check for matching user in Prisma DB
-    const dbUser = await prisma.userProfile.findUnique({
-      where: { clerk_user_id: userId },
-    });
-
-    if (dbUser) {
-      try {
-        // Delete all related records first (if any foreign key constraints)
-        await prisma.$transaction(async (tx) => {
-          // Delete related records first (adjust based on your schema)
+    // Step 2: Delete from database
+    try {
+      await prisma.$transaction(async (tx: any) => {
+        // Delete related records first (if any foreign key constraints)
+        if (tx.generation) {
           await tx.generation.deleteMany({
-            where: { user_id: dbUser?.id }
+            where: { userId: user.id }
           });
-          
-          // Then delete the user profile
-          await tx.userProfile.delete({
-            where: { id: dbUser?.id },
-          });
-        });
+        }
         
-        console.log(`Deleted user from database with ID: ${dbUser?.id}`);
-      } catch (err) {
-        console.error("Clerk user deleted, but DB deletion failed:", err);
-        return NextResponse.json(
-          {
-            message: "User deleted from Clerk, but failed to delete from DB.",
-            deletedFromClerk: true,
-            deletedFromDatabase: false,
-          },
-          { status: 207 }
-        );
-      }
-    } else {
-      console.warn("No matching DB user found. Clerk deletion completed.");
+        // Then delete the user profile
+        await tx.userProfile.delete({
+          where: { id: user.id },
+        });
+      });
+      
+      console.log(`Deleted user from database with ID: ${user.id}`);
+    } catch (err) {
+      console.error("Clerk user deleted, but DB deletion failed:", err);
+      return NextResponse.json(
+        {
+          message: "User deleted from Clerk, but failed to delete from DB.",
+          deletedFromClerk: true,
+          deletedFromDatabase: false,
+        },
+        { status: 207 }
+      );
     }
 
     return NextResponse.json(
       {
         message: "User account deleted successfully.",
         deletedFromClerk: true,
-        deletedFromDatabase: !!dbUser,
+        deletedFromDatabase: true,
       },
       { status: 200 }
     );
+    
   } catch (error) {
     console.error("Unexpected error during account deletion:", error);
     return NextResponse.json(
       {
         error: "An unexpected error occurred while deleting the user.",
-        deletedFromClerk: clerkDeletionSucceeded,
       },
       { status: 500 }
     );
@@ -202,24 +206,13 @@ export async function DELETE() {
 
 // export async function PATCH(request: Request) {
 //   try {
-//     // Check authentication first
-//     const { userId } = await auth();
-//     if (!userId) {
-//       return NextResponse.json(
-//         { error: "Unauthorized" },
-//         { status: 401 }
-//       );
-//     }
-
-//     // Import dependencies dynamically
-//     const { getCurrentUserProfile, clerkClient } = await getDependencies();
-    
+//     // ✅ Use your global function to get the current user
 //     const user = await getCurrentUserProfile();
 
 //     if (!user) {
 //       return NextResponse.json(
-//         { error: "Unauthorized" },
-//         { status: 401 }
+//         { error: "User profile not found" },
+//         { status: 404 }
 //       );
 //     }
 
@@ -242,36 +235,37 @@ export async function DELETE() {
 //       );
 //     }
 
-//     // Update in Clerk
-//     const client = await clerkClient();
-//     const updatedUser = await client.users.updateUser(userId, updateData);
+// //     // Dynamic import for clerkClient
+// //     const { clerkClient } = await import("@clerk/nextjs/server");
+// //     const client = await clerkClient();
+// //     const updatedUser = await client.users.updateUser(user.clerk_user_id, updateData);
 
-//     return NextResponse.json(
-//       {
-//         message: "User updated successfully",
-//         user: {
-//           id: updatedUser.id,
-//           firstName: updatedUser.firstName,
-//           lastName: updatedUser.lastName,
-//           username: updatedUser.username,
-//         }
-//       },
-//       { status: 200 }
-//     );
+// //     return NextResponse.json(
+// //       {
+// //         message: "User updated successfully",
+// //         user: {
+// //           id: updatedUser.id,
+// //           firstName: updatedUser.firstName,
+// //           lastName: updatedUser.lastName,
+// //           username: updatedUser.username,
+// //         }
+// //       },
+// //       { status: 200 }
+// //     );
 
-//   } catch (error) {
-//     console.error("Error updating user:", error);
+// //   } catch (error) {
+// //     console.error("Error updating user:", error);
 
-//     if (error instanceof Error && error.message.includes('auth')) {
-//       return NextResponse.json(
-//         { error: "Authentication failed" },
-//         { status: 401 }
-//       );
-//     }
+// //     if (error instanceof Error && error.message.includes('auth')) {
+// //       return NextResponse.json(
+// //         { error: "Authentication failed" },
+// //         { status: 401 }
+// //       );
+// //     }
 
-//     return NextResponse.json(
-//       { error: "Failed to update user" },
-//       { status: 500 }
-//     );
-//   }
-// }
+// //     return NextResponse.json(
+// //       { error: "Failed to update user" },
+// //       { status: 500 }
+// //     );
+// //   }
+// // }

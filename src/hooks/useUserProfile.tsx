@@ -3,23 +3,21 @@
 import { useState, useEffect, useCallback } from "react";
 import { useUser } from "@clerk/nextjs";
 
-// interface UserProfile {
-//   id: string;
-//   name: string;
-//   email: string;
-//   age?: number;
-// }
-
-
 export function useUserProfile() {
   const { isLoaded, isSignedIn, user } = useUser();
   const [userProfile, setUserProfile] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  // Handle hydration
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // ✅ Make fetchProfile a reusable function with better error handling
   const fetchProfile = useCallback(async () => {
-    if (!isLoaded || !isSignedIn) {
+    if (!mounted || !isLoaded || !isSignedIn) {
       return;
     }
 
@@ -27,7 +25,6 @@ export function useUserProfile() {
     setError(null);
 
     try {
-      
       const res = await fetch("/api/profile", {
         method: "GET",
         headers: {
@@ -43,22 +40,21 @@ export function useUserProfile() {
       }
 
       const data = await res.json();
-      
-      
+
       // Better data validation
       if (data && data.user) {
         setUserProfile(data.user);
       } else {
         setError('Invalid data structure received from server');
       }
-
     } catch (err: any) {
+      console.error('Error fetching profile:', err);
       setError(err.message || "Unknown error");
       setUserProfile(null);
     } finally {
       setLoading(false);
     }
-  }, [isLoaded, isSignedIn]);
+  }, [mounted, isLoaded, isSignedIn]);
 
   // ✅ Auto-fetch on mount/login
   useEffect(() => {
@@ -79,7 +75,7 @@ export function useUserProfile() {
 
   // ✅ Function to update profile data locally (optimistic updates)
   const updateProfileOptimistically = useCallback((updates: Partial<any>) => {
-    setUserProfile((prev:any) => {
+    setUserProfile((prev: any) => {
       if (!prev) return prev;
       const updated = { ...prev, ...updates };
       return updated;
@@ -88,10 +84,10 @@ export function useUserProfile() {
 
   // ✅ Return everything needed
   return {
-    isLoaded,
-    isSignedIn,
-    user, // from Clerk
-    userProfile, // from DB
+    isLoaded: mounted && isLoaded,
+    isSignedIn: mounted && isSignedIn,
+    user: mounted ? user : null, // from Clerk
+    userProfile: mounted ? userProfile : null, // from DB
     loading,
     error,
     refetch: fetchProfile, // manual refresh

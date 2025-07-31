@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useRouter } from 'next/navigation';
 
+// export const dynamic = 'force-dynamic'
+
 // ------------- Types ------------------
 
 type BillingCycle = 'monthly' | 'yearly';

@@ -1,25 +1,74 @@
-import { PrismaClient } from "@/generated/prisma";
-import { currentUser } from "@clerk/nextjs/server";  
+// @/lib/auth.ts
+export async function getCurrentUserProfile() {
+  try {
+    // Dynamic imports to avoid server-only module issues
+    const [
+      { auth },
+      { currentUser },
+      { default: prisma }
+    ] = await Promise.all([
+      import("@clerk/nextjs/server"),
+      import("@clerk/nextjs/server"),
+      import("@/lib/prisma")
+    ]);
 
-export default async function getCurrentUserProfile(){
+    const { userId } = await auth();
 
-    const user = await currentUser()
-    const prisma = new PrismaClient()
-
-    if(!user) return null
-
-    let profile = await prisma.userProfile.findUnique({
-        where: {clerk_user_id : user.id}
-    })
-
-    if(!profile){
-        profile = await prisma.userProfile.create({
-            data: {
-                clerk_user_id : user.id,
-                email: user.emailAddresses[0].emailAddress,
-            }
-        })
+    if (!userId) {
+      return null;
     }
 
-    return profile
+    // Try to find existing user profile
+    let user = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    // If user doesn't exist in database, create them automatically
+    if (!user) {
+      console.log(`Creating new user profile for Clerk user: ${userId}`);
+
+      // Get user details from Clerk
+      const clerkUser = await currentUser();
+
+      if (!clerkUser) {
+        console.error('Could not fetch user details from Clerk');
+        return null;
+      }
+
+      // Create user profile in database
+      user = await prisma.userProfile.create({
+        data: {
+          clerk_user_id: userId,
+          email: clerkUser.emailAddresses[0]?.emailAddress || '',
+          subscription_status: 'free',
+          free_generations_used: 0,
+        }
+      });
+
+      console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
+    }
+
+    return user;
+  } catch (error) {
+    console.error('Error in getCurrentUserProfile:', error);
+    return null;
+  }
+}
+
+export async function requireAuth() {
+  try {
+    // Dynamic import to avoid server-only module issues
+    const { auth } = await import("@clerk/nextjs/server");
+
+    const { userId } = await auth();
+
+    if (!userId) {
+      throw new Error('Authentication required');
+    }
+
+    return userId;
+  } catch (error) {
+    console.error('Error in requireAuth:', error);
+    throw new Error('Authentication failed');
+  }
 }

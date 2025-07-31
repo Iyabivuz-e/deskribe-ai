@@ -8,8 +8,11 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import DemoDialog from "@/components/DemoDialog";
 import { useRouter } from "next/navigation";
 import { AnimatedBackground, FeatureCard, LoadingSkeleton } from "@/lib/animations/Animations";
-import { useUserProfile } from "@/hooks/useUserProfile";
 import Navbar from "@/components/nav/Navbar";
+import { useUserProfile } from "@/hooks/useUserProfile";
+// import { useUserProfile } from "@/hooks/useUserProfile";
+
+export const dynamic = 'force-dynamic'
 
 export default function Home() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);

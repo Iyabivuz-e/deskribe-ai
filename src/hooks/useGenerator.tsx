@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useUserProfile } from '@/hooks/useUserProfile';
+import { useUserProfile } from './useUserProfile';
+// import { useUserProfile } from '@/hooks/useUserProfile';
 
 export interface GeneratedOutput {
   original: string;

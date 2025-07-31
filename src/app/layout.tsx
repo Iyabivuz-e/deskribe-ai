@@ -1,39 +1,35 @@
-"use client";
-
 import { TempoInit } from "@/components/tempo-init";
-import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/toaster";
-import { Inter } from "next/font/google";
-import Script from "next/script";
-import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+import Providers from './provider'
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] })
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Deskribe AI - Professional Invoice Line Item Generator',
+  description: 'Transform your work into professional invoice descriptions with AI',
+}
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: {
+  children: React.ReactNode
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <Script src="https://api.tempo.build/proxy-asset?url=https://storage.googleapis.com/tempo-public-assets/error-handling.js" />
-      <ClerkProvider>
       <body className={inter.className}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <Providers>
           {children}
           <Toaster />
           <TempoInit />
-        </ThemeProvider>
+        </Providers>
       </body>
-      </ClerkProvider>
     </html>
-  );
+  )
 }
 
 

@@ -2,10 +2,11 @@
 
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
-import { useUserProfile } from '@/hooks/useUserProfile'
+// import { useUserProfile } from '@/hooks/useUserProfile'
 import { SUBSCRIPTION_LIMITS, isUserPremium, calculateRemaining } from '@/lib/constants'
 import { Badge } from '../ui/badge'
 import { Crown, Zap } from 'lucide-react'
+import { useUserProfile } from '@/hooks/useUserProfile'
 
 export default function UsageStats() {
     const { userProfile } = useUserProfile()

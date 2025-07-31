@@ -18,6 +18,9 @@ export default function Navbar() {
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false)
   }
+  const handleRedirectToSignIn = () => {
+    router.push('sign-in')
+  }
 
   return (
     <nav className="sticky top-0  z-50 bg-background/80 backdrop-blur-xl border-b border-border/40 shadow-sm">
@@ -71,7 +74,7 @@ export default function Navbar() {
               ) : (
                 <div className="flex items-center space-x-2">
                   <Button 
-                    onClick={() => router.push('sign-in')}
+                    onClick={handleRedirectToSignIn}
                     variant="default"
                     className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all duration-200"
                   >

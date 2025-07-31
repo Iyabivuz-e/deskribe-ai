@@ -1,14 +1,29 @@
-import { useUserProfile } from "@/hooks/useUserProfile";
-import getCurrentUserProfile from "@/lib/auth";
+// import { useUserProfile } from "@/hooks/useUserProfile";
 import { stripe } from "@/lib/stripe";
 import { NextRequest, NextResponse } from "next/server";
 
 // app/api/manage-subscription/route.ts
 export async function POST(request: NextRequest) {
   try {
-        const userProfile = await getCurrentUserProfile()
-    
-    
+    // Use getAuth from request instead of auth() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    // Import prisma
+    const { default: prisma } = await import("@/lib/prisma");
+
+    // Find user profile
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
     if (!userProfile || !userProfile.stripe_customer_id) {
       return NextResponse.json(
         { error: 'No subscription found' },

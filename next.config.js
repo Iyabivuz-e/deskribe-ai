@@ -3,7 +3,14 @@
 const nextConfig = {
     images: {
         domains: ['images.unsplash.com'],
-    }
+    },
+    experimental: {
+    serverComponentsExternalPackages: ['@prisma/client', '@clerk/nextjs']
+  },
+  // Ensure API routes are not pre-rendered
+  async rewrites() {
+    return []
+  }
 };
 
 if (process.env.NEXT_PUBLIC_TEMPO) {

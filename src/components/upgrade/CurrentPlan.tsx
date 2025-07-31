@@ -1,10 +1,11 @@
 "use client"
-import { useUserProfile } from '@/hooks/useUserProfile'
+// import { useUserProfile } from '@/hooks/useUserProfile'
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Badge, Sparkles } from 'lucide-react'
 import { Button } from '../ui/button'
 import { isUserPremium } from '@/lib/constants'
+import { useUserProfile } from '@/hooks/useUserProfile'
 
 
 export default function CurrentPlan() {

@@ -1,9 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "postinstall": "prisma generate",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "dev": "next dev"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",
@@ -49,6 +50,7 @@
     "react-resizable-panels": "^2.1.7",
     "sonner": "^2.0.6",
     "stripe": "^17.7.0",
+    "svix": "^1.69.0",
     "tempo-devtools": "^2.0.109",
     "vaul": "^1.1.2"
   },

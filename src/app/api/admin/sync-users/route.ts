@@ -1,3 +1,5 @@
+""
+
 // app/api/admin/sync-users/route.ts
 // This is a utility endpoint to fix existing users who might be stuck in freemium
 import { NextRequest, NextResponse } from 'next/server';

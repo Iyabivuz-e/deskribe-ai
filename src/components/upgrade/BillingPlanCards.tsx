@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge, Check, Sparkles } from 'lucide-react';
 import { Button } from '../ui/button';
-import { useUserProfile } from '@/hooks/useUserProfile';
+// import { useUserProfile } from '@/hooks/useUserProfile';
 import { SUBSCRIPTION_PLANS, STRIPE_PRICE_IDS } from '@/lib/plans';
+import { useUserProfile } from '@/hooks/useUserProfile';
 
 export default function BillingPlanCards() {
     const [isUpgrading, setIsUpgrading] = useState(false);

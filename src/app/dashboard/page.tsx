@@ -4,26 +4,8 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-
-import {
-  ArrowRight,
-  BarChart3,
-  CreditCard,
-  Home,
-  LogOut,
-  Settings,
-  Menu,
-  X,
-  Sparkles,
-  Zap,
-  FileText,
-  TrendingUp,
-  Crown,
-  Copy,
-  RefreshCw,
-  Edit2,
-} from "lucide-react";
+// import { Separator } from "@/components/ui/separator";
+import { Menu, Sparkles, Zap, FileText } from "lucide-react";
 import UsageTracker from "@/components/UsageTracker";
 import GeneratorForm from "@/components/GeneratorForm";
 import { ThemeSwitcher } from "@/components/theme-switcher";
@@ -34,18 +16,19 @@ import ThemeSettings from "@/components/settings/ThemeSettings";
 import ProfileSettings from "@/components/settings/ProfileSettings";
 import BillingHistory from "@/components/billing/BillingHistory";
 import UpgradeSection from "@/components/upgrade/UpgradeSection";
-import { useUserProfile } from "@/hooks/useUserProfile";
+// import { useUserProfile } from "@/hooks/useUserProfile";
 import UsageStats from "@/components/upgrade/UsageStats";
 import CurrentPlan from "@/components/upgrade/CurrentPlan";
 import BillingPlanCards from "@/components/upgrade/BillingPlanCards";
 import { useGenerate } from "@/hooks/useGenerator";
 import PreviousGenerations from "@/components/history/PreviousGenerations";
-import { useClerk } from "@clerk/nextjs";
+// import { useClerk } from "@clerk/nextjs";
 import SideBarNav, { TabKey } from "@/components/sidenav/SideNav";
 import OutputCard from "@/components/OutputCard";
 import { AnimatedBackground, DashboardSkeleton } from "@/lib/animations/Animations";
 import { isUserPremium, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 import UpgradePremiumFooter from "@/components/upgrade/UpgradePremiumFooter";
+import { useUserProfile } from "@/hooks/useUserProfile";
 // import { Metadata } from 'next'
 
 // export const metadata: Metadata = {
@@ -80,12 +63,15 @@ import UpgradePremiumFooter from "@/components/upgrade/UpgradePremiumFooter";
 //   }
 // }
 
+
+
+
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true); // Default to collapsed (icon-only)
   // const [activeTab, setActiveTab] = useState("generator");
 
-const [activeTab, setActiveTab] = useState<TabKey>("generator");
+  const [activeTab, setActiveTab] = useState<TabKey>("generator");
 
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -366,17 +352,17 @@ const [activeTab, setActiveTab] = useState<TabKey>("generator");
                           </div>
                         )}
                       </TabsContent>
-                        {isUserPremium(userProfile?.subscription_status) ? (
-                      <TabsContent value="history">
-                        <PreviousGenerations />
-                      </TabsContent>
-                          
-                        ):(
-                          <UpgradePremiumFooter
-                            isUpgrading={isUpgrading}
-                            handleUpgrade={handleUpgrade}
+                      {isUserPremium(userProfile?.subscription_status) ? (
+                        <TabsContent value="history">
+                          <PreviousGenerations />
+                        </TabsContent>
+
+                      ) : (
+                        <UpgradePremiumFooter
+                          isUpgrading={isUpgrading}
+                          handleUpgrade={handleUpgrade}
                         />
-                    )}
+                      )}
                     </Tabs>
                   </div>
                 )}
