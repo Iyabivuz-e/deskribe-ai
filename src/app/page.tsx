@@ -8,7 +8,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import DemoDialog from "@/components/DemoDialog";
 import { useRouter } from "next/navigation";
 import { AnimatedBackground, FeatureCard, LoadingSkeleton } from "@/lib/animations/Animations";
-import Navbar from "@/components/nav/Navbar";
+import GlobalNavbar from "@/components/GlobalNavbar";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import HowItWorks from "@/components/HowItWorks";
 import Footer from "@/components/Footer";
@@ -55,7 +55,7 @@ export default function Home() {
         ></div>
 
         {/* Navigation */}
-        <Navbar/>
+        <GlobalNavbar/>
 
         <div className="relative z-10  max-w-7xl mx-auto px-6 md:px-8">
           {/* Hero Section */}
