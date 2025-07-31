@@ -32,6 +32,7 @@ import { useUserProfile } from "@/hooks/useUserProfile";
 import ExportOptions from "@/components/ExportOptions";
 import BulkGenerator from "@/components/BulkGenerator";
 import PremiumPreview from "@/components/PremiumPreview";
+import WelcomeModal from "@/components/WelcomeModal";
 // import { Metadata } from 'next'
 
 // export const metadata: Metadata = {
@@ -75,6 +76,7 @@ export default function DashboardPage() {
   // const [activeTab, setActiveTab] = useState("generator");
 
   const [activeTab, setActiveTab] = useState<TabKey>("generator");
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -135,6 +137,21 @@ export default function DashboardPage() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  // Show welcome modal for new users
+  useEffect(() => {
+    if (userProfile && !isLoading) {
+      const hasSeenWelcome = localStorage.getItem('deskribe-welcome-seen');
+      if (!hasSeenWelcome) {
+        setShowWelcomeModal(true);
+      }
+    }
+  }, [userProfile, isLoading]);
+
+  const handleWelcomeClose = () => {
+    setShowWelcomeModal(false);
+    localStorage.setItem('deskribe-welcome-seen', 'true');
+  };
 
   if (isLoading) {
     return (
@@ -473,6 +490,13 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Welcome Modal */}
+      <WelcomeModal
+        isOpen={showWelcomeModal}
+        onClose={handleWelcomeClose}
+        userName={user?.firstName || undefined}
+      />
     </div>
   );
 }

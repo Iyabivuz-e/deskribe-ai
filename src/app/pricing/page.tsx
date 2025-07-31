@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useRouter } from 'next/navigation';
 import ROICalculator from '@/components/ROICalculator';
+import GlobalNavbar from '@/components/GlobalNavbar';
+import Footer from '@/components/Footer';
 
 // export const dynamic = 'force-dynamic'
 
@@ -193,48 +195,102 @@ const PricingPage = () => {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-12">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold">Choose Your Plan</h1>
-        <p className="text-muted-foreground mt-2">Simple pricing. No hidden fees. Cancel anytime.</p>
-      </div>
+    <>
+      <GlobalNavbar />
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+        {/* Hero Section */}
+        <div className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5"></div>
+          <div className="max-w-6xl mx-auto px-4 py-20">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary mb-6">
+                ✨ Simple, Transparent Pricing
+              </div>
+              <h1 className="text-5xl md:text-6xl font-bold mb-6">
+                <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+                  Choose Your
+                </span>
+                <br />
+                <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  Perfect Plan
+                </span>
+              </h1>
+              <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+                Start free and upgrade when you need unlimited power. No hidden fees, cancel anytime.
+              </p>
+            </div>
 
-      <div className="flex items-center justify-center gap-4 mb-8">
-        <span className="text-sm font-medium">Monthly</span>
-        <Switch checked={billingCycle === 'yearly'} onCheckedChange={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')} />
-        <span className="text-sm font-medium">Yearly (save 20%)</span>
-      </div>
+            {/* Billing Toggle */}
+            <div className="flex items-center justify-center mb-12">
+              <div className="flex items-center bg-muted/50 backdrop-blur-sm rounded-xl p-1 border border-border/50">
+                <button
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
+                    billingCycle === 'monthly'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  onClick={() => setBillingCycle('yearly')}
+                  className={`px-6 py-3 rounded-lg text-sm font-medium transition-all duration-300 relative ${
+                    billingCycle === 'yearly'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Yearly
+                  <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
+                    Save 33%
+                  </span>
+                </button>
+              </div>
+            </div>
 
-      <div className="grid gap-6 md:grid-cols-2 justify-center">
-        {Object.values(plans).map(plan => (
-          <PricingCard
-            key={plan.name}
-            plan={plan}
-            billingCycle={billingCycle}
-            isPopular={!!plan.popular}
-            onSelect={handlePlanSelect}
-            isLoading={isLoading}
-          />
-        ))}
-      </div>
+            {/* Pricing Cards */}
+            <div className="grid gap-8 md:grid-cols-2 max-w-4xl mx-auto mb-20">
+              {Object.values(plans).map(plan => (
+                <PricingCard
+                  key={plan.name}
+                  plan={plan}
+                  billingCycle={billingCycle}
+                  isPopular={!!plan.popular}
+                  onSelect={handlePlanSelect}
+                  isLoading={isLoading}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
 
-      {/* ROI Calculator Section */}
-      <div className="mt-16">
-        <h2 className="text-2xl font-bold text-center mb-6">Calculate Your Savings</h2>
-        <div className="max-w-4xl mx-auto">
-          <ROICalculator onUpgrade={() => handlePlanSelect(plans.premium.name)} />
+        {/* ROI Calculator Section */}
+        <div className="max-w-6xl mx-auto px-4 py-20 bg-gradient-to-r from-green-50/50 to-blue-50/50 dark:from-green-950/10 dark:to-blue-950/10">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Calculate Your Savings</h2>
+            <p className="text-xl text-muted-foreground">See exactly how much time and money you'll save</p>
+          </div>
+          <div className="max-w-4xl mx-auto">
+            <ROICalculator onUpgrade={() => handlePlanSelect(plans.premium.name)} />
+          </div>
+        </div>
+
+        {/* FAQ Section */}
+        <div className="max-w-6xl mx-auto px-4 py-20">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Frequently Asked Questions</h2>
+            <p className="text-xl text-muted-foreground">Everything you need to know about Deskribe AI</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 max-w-4xl mx-auto">
+            {faqs.map((faq, idx) => (
+              <FAQItem key={idx} {...faq} />
+            ))}
+          </div>
         </div>
       </div>
-
-      <div className="mt-16">
-        <h2 className="text-2xl font-bold text-center mb-6">Frequently Asked Questions</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {faqs.map((faq, idx) => (
-            <FAQItem key={idx} {...faq} />
-          ))}
-        </div>
-      </div>
-    </div>
+    <Footer />
+    </>
   );
 };
 

@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { AnimatedBackground, FeatureCard, LoadingSkeleton } from "@/lib/animations/Animations";
 import Navbar from "@/components/nav/Navbar";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import HowItWorks from "@/components/HowItWorks";
+import Footer from "@/components/Footer";
 // import { useUserProfile } from "@/hooks/useUserProfile";
 
 export const dynamic = 'force-dynamic'
@@ -117,6 +119,9 @@ export default function Home() {
               </div>
             </div>
           </section>
+
+          {/* How It Works Section */}
+          <HowItWorks onTryDemo={() => setIsDemoOpen(true)} />
 
           {/* Features Section */}
           <section className="py-20">
@@ -274,6 +279,9 @@ export default function Home() {
             </div>
           </div>
         </footer>
+
+        {/* New Footer */}
+        <Footer />
 
         {/* Dialogs */}
         <DemoDialog open={isDemoOpen} onOpenChange={setIsDemoOpen} />

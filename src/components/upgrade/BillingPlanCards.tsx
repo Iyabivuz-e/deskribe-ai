@@ -18,8 +18,8 @@ export default function BillingPlanCards() {
     const isFree = !isPremium;
     
     // Get pricing based on billing cycle
-    const premiumPrice = billingCycle === 'monthly' ? 19 : Math.floor(190 / 12);
-    const yearlyDiscount = billingCycle === 'yearly' ? Math.round(((19 * 12 - 190) / (19 * 12)) * 100) : 0;
+    const premiumPrice = billingCycle === 'monthly' ? 15 : Math.floor(119 / 12);
+    const yearlyDiscount = billingCycle === 'yearly' ? Math.round(((15 * 12 - 119) / (15 * 12)) * 100) : 0;
 
     // Handle upgrade to premium
     const handleUpgrade = async () => {
@@ -159,7 +159,7 @@ export default function BillingPlanCards() {
                     <ul className="space-y-2">
                         <li className="flex items-center gap-2">
                             <Check className="h-4 w-4 text-green-500" />
-                            3 AI generations per month
+                            5 AI generations per month
                         </li>
                         <li className="flex items-center gap-2">
                             <Check className="h-4 w-4 text-green-500" />
@@ -197,7 +197,7 @@ export default function BillingPlanCards() {
                         </span>
                         {billingCycle === 'yearly' && (
                             <div className="text-sm text-green-600 font-normal">
-                                Billed ${190} yearly
+                                Billed $119 yearly
                             </div>
                         )}
                     </div>
