@@ -60,7 +60,7 @@ export default function Home() {
           <section className="text-center space-y-8 py-20 md:py-20">
             <div className="space-y-6">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary mb-8">
-                ✨ Powered by GPT-4
+                ✨ AI-Powered • Save 5+ Hours/Month
               </div>
 
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight">
@@ -74,9 +74,9 @@ export default function Home() {
               </h1>
 
               <p className="text-xl md:text-2xl text-muted-foreground max-w-4xl mx-auto leading-relaxed">
-                Convert simple work descriptions into professional, invoice-ready line items using advanced AI.
+                Stop writing "worked on website" and start billing professionally.
                 <br className="hidden md:block" />
-                Perfect for freelancers, agencies, and businesses.
+                Transform casual descriptions into client-ready invoice line items in seconds.
               </p>
             </div>
             {user ? "" : (
@@ -104,16 +104,16 @@ export default function Home() {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-8 pt-16 max-w-2xl mx-auto">
               <div className="text-center">
-                <div className="text-3xl font-bold text-primary">50K+</div>
-                <div className="text-sm text-muted-foreground">Invoices Generated</div>
+                <div className="text-3xl font-bold text-primary">5+</div>
+                <div className="text-sm text-muted-foreground">Hours Saved/Month</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-primary">98%</div>
-                <div className="text-sm text-muted-foreground">Accuracy Rate</div>
+                <div className="text-3xl font-bold text-primary">10x</div>
+                <div className="text-sm text-muted-foreground">Faster Writing</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-primary">5min</div>
-                <div className="text-sm text-muted-foreground">Average Save Time</div>
+                <div className="text-3xl font-bold text-primary">$15</div>
+                <div className="text-sm text-muted-foreground">Monthly Premium</div>
               </div>
             </div>
           </section>

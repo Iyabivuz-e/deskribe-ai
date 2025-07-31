@@ -1,6 +1,6 @@
 // lib/constants.ts
 export const SUBSCRIPTION_LIMITS = {
-  FREE_MONTHLY_LIMIT: 3,
+  FREE_MONTHLY_LIMIT: 5,
   PREMIUM_MONTHLY_LIMIT: -1, // unlimited
 } as const;
 

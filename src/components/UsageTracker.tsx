@@ -58,7 +58,9 @@ export default function UsageTracker({
     if (isPremium) return 'Unlimited generations available!';
     if (remaining === 0) return "You've reached your free limit!";
     if (typeof remaining === 'number' && remaining === 1)
-      return 'Last generation remaining';
+      return 'Last generation remaining - consider upgrading!';
+    if (typeof remaining === 'number' && remaining === 2)
+      return '2 generations left - upgrade for unlimited access!';
     return `${remaining} of ${safeMaxGenerations} generations left`;
   };
 
@@ -72,7 +74,7 @@ export default function UsageTracker({
   };
 
   const isRemainingCritical =
-    typeof remaining === 'number' && remaining <= 1;
+    typeof remaining === 'number' && remaining <= 2;
 
   return (
     <Card className="container relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-2xl max-w-sm w-full">

@@ -29,6 +29,9 @@ import { AnimatedBackground, DashboardSkeleton } from "@/lib/animations/Animatio
 import { isUserPremium, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 import UpgradePremiumFooter from "@/components/upgrade/UpgradePremiumFooter";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import ExportOptions from "@/components/ExportOptions";
+import BulkGenerator from "@/components/BulkGenerator";
+import PremiumPreview from "@/components/PremiumPreview";
 // import { Metadata } from 'next'
 
 // export const metadata: Metadata = {
@@ -359,14 +362,37 @@ export default function DashboardPage() {
 
                         {/* Generated Output */}
                         {hasGenerated && generatedOutput && (
-                          <div ref={outputRef} className="animate-in slide-in-from-bottom-4 duration-500">
+                          <div ref={outputRef} className="animate-in slide-in-from-bottom-4 duration-500 space-y-6">
                             <OutputCard
                               generatedText={generatedOutput.generated}
                               onRegenerate={handleRegenerate}
                               onCopy={copyToClipboard}
+                              onUpgrade={() => setActiveTab("upgrade")}
                             />
+
+                            {/* Export Options for Premium Users */}
+                            {isUserPremium(userProfile?.subscription_status) && (
+                              <ExportOptions
+                                generatedText={generatedOutput.generated}
+                                inputText={generatedOutput.original || ""}
+                                industry="general"
+                                onUpgrade={() => setActiveTab("upgrade")}
+                              />
+                            )}
                           </div>
                         )}
+
+                        {/* Premium Preview for Free Users */}
+                        {!isUserPremium(userProfile?.subscription_status) && !hasGenerated && (
+                          <div className="mt-8">
+                            <PremiumPreview onUpgrade={() => setActiveTab("upgrade")} />
+                          </div>
+                        )}
+
+                        {/* Bulk Generator */}
+                        <div className="mt-8">
+                          <BulkGenerator onUpgrade={() => setActiveTab("upgrade")} />
+                        </div>
                       </TabsContent>
                       {isUserPremium(userProfile?.subscription_status) ? (
                         <TabsContent value="history">

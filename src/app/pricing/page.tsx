@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useRouter } from 'next/navigation';
+import ROICalculator from '@/components/ROICalculator';
 
 // export const dynamic = 'force-dynamic'
 
@@ -135,24 +136,25 @@ const PricingPage = () => {
       price: { monthly: 0, yearly: 0 },
       description: 'Perfect for trying out Deskribe AI',
       features: [
-        { icon: Zap, text: '3 AI generations per month' },
+        { icon: Zap, text: '5 AI generations per month' },
         { icon: FileText, text: 'Basic invoice line items' },
         { icon: null, text: 'Copy to clipboard' },
         { icon: Headphones, text: 'Email support' },
       ],
-      limitations: ['Limited to 3 generations', 'No history tracking', 'Basic support only'],
+      limitations: ['Limited to 5 generations', 'No history tracking', 'Basic support only', 'No export functionality'],
     },
     premium: {
       name: 'Premium',
-      price: { monthly: 19, yearly: 190 },
+      price: { monthly: 15, yearly: 119 },
       description: 'For professionals who need unlimited access',
       features: [
         { icon: Sparkles, text: 'Unlimited AI generations' },
         { icon: FileText, text: 'Advanced line item customization' },
-        { icon: Clock, text: 'Generation history & templates' },
-        { icon: TrendingUp, text: 'Industry-specific optimization' },
-        { icon: Headphones, text: 'Priority support' },
-        { icon: Download, text: 'Export to multiple formats' },
+        { icon: Clock, text: 'Generation history & saved templates' },
+        { icon: Download, text: 'Export to PDF, CSV, Excel' },
+        { icon: TrendingUp, text: 'Advanced industry categories' },
+        { icon: Zap, text: 'Bulk generation (up to 10 items)' },
+        { icon: Headphones, text: 'Priority support & faster processing' },
         { icon: Users, text: 'Team collaboration (coming soon)' },
       ],
       popular: true,
@@ -166,7 +168,7 @@ const PricingPage = () => {
     },
     {
       question: 'What happens if I exceed my free limit?',
-      answer: 'Once you\'ve used your 3 free generations, you\'ll need to upgrade to Premium to continue generating invoice line items.',
+      answer: 'Once you\'ve used your 5 free generations, you\'ll need to upgrade to Premium to continue generating invoice line items.',
     },
     {
       question: 'Is there a money-back guarantee?',
@@ -178,7 +180,15 @@ const PricingPage = () => {
     },
     {
       question: 'Can I export my generated content?',
-      answer: 'Premium users can export their generated line items in multiple formats including PDF, Word, and plain text.',
+      answer: 'Premium users can export their generated line items in multiple formats including PDF, CSV, and plain text for easy integration with invoicing software.',
+    },
+    {
+      question: 'How much time will I save?',
+      answer: 'Most users save 3-5 minutes per invoice item. With 10+ items per month, that\'s 30-50 minutes saved monthly - easily worth the $15 subscription.',
+    },
+    {
+      question: 'What industries are supported?',
+      answer: 'We support 20+ industries including technology, design, marketing, consulting, legal, finance, and more. Each has specialized optimization for better results.',
     },
   ];
 
@@ -206,6 +216,14 @@ const PricingPage = () => {
             isLoading={isLoading}
           />
         ))}
+      </div>
+
+      {/* ROI Calculator Section */}
+      <div className="mt-16">
+        <h2 className="text-2xl font-bold text-center mb-6">Calculate Your Savings</h2>
+        <div className="max-w-4xl mx-auto">
+          <ROICalculator onUpgrade={() => handlePlanSelect(plans.premium.name)} />
+        </div>
       </div>
 
       <div className="mt-16">

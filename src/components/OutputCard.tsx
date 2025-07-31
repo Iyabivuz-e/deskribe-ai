@@ -4,17 +4,22 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Copy, RefreshCw, Edit2, Check, Sparkles, FileText } from "lucide-react";
+import { Copy, RefreshCw, Edit2, Check, Sparkles, FileText, Download } from "lucide-react";
 
 interface OutputCardProps {
   generatedText: string;
+  inputText?: string;
+  industry?: string;
   onRegenerate?: () => void;
   onSave?: (editedText: string) => void;
   onCopy?: (text: string) => void;
+  onUpgrade?: () => void;
 }
 
 const OutputCard = ({
   generatedText,
+  inputText = "",
+  industry = "general",
   onRegenerate = () => {},
   onSave = () => {},
   onCopy = async (text: string) => {
@@ -24,6 +29,7 @@ const OutputCard = ({
       console.error('Copy failed:', err);
     }
   },
+  onUpgrade = () => {},
 }: OutputCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedText, setEditedText] = useState(generatedText);
@@ -169,6 +175,16 @@ const OutputCard = ({
                   <span>Edit</span>
                 </>
               )}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="group/btn flex items-center gap-2 px-4 py-2 bg-background/50 backdrop-blur-sm border-border/50 hover:border-green-500/50 hover:bg-green-500/5 rounded-lg transition-all duration-300"
+              onClick={onUpgrade}
+            >
+              <Download className="h-4 w-4 group-hover/btn:text-green-500 transition-colors" />
+              <span>Export</span>
             </Button>
           </div>
 
