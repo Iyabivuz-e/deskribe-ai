@@ -25,13 +25,6 @@ export default function Footer() {
       { name: "Privacy Policy", href: "/legal/privacy" },
       { name: "Terms of Service", href: "/legal/terms" },
       { name: "Cookie Policy", href: "/legal/cookies" },
-      { name: "GDPR", href: "/legal/gdpr" },
-    ],
-    company: [
-      { name: "About Us", href: "/company/about" },
-      { name: "Blog", href: "/company/blog" },
-      { name: "Careers", href: "/company/careers" },
-      { name: "Press Kit", href: "/company/press" },
     ],
   };
 
@@ -135,7 +128,7 @@ export default function Footer() {
                 </div>
 
                 {/* Company */}
-                <div>
+                {/* <div>
                   <h3 className="font-semibold text-sm mb-4 text-foreground">Company</h3>
                   <ul className="space-y-3">
                     {footerLinks.company.map((link) => (
@@ -149,7 +142,7 @@ export default function Footer() {
                       </li>
                     ))}
                   </ul>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
@@ -187,7 +180,7 @@ export default function Footer() {
         </div>
 
         {/* Trust Indicators */}
-        <div className="border-t border-border/50 py-6">
+        {/* <div className="border-t border-border/50 py-6">
           <div className="flex flex-col md:flex-row justify-center items-center space-y-2 md:space-y-0 md:space-x-8 text-xs text-muted-foreground">
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -206,7 +199,7 @@ export default function Footer() {
               <span>256-bit SSL</span>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </footer>
   );

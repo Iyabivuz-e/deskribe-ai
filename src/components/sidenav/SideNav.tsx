@@ -122,9 +122,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className={`hover:bg-muted/50 rounded-xl md:hidden ${
-                isCollapsed ? "hidden" : ""
-              }`}
+              className="hover:bg-muted/50 rounded-xl md:hidden"
               onClick={() => setSidebarOpen(false)}
             >
               <X className="h-5 w-5" />
@@ -138,7 +136,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                 <Button
                   variant={activeTab === item.id ? "secondary" : "ghost"}
                   className={`
-                    w-full ${isCollapsed ? "justify-center px-0" : "justify-start px-4"} h-12 rounded-xl font-medium transition-all duration-300
+                    w-full ${isCollapsed ? "md:justify-center md:px-0 justify-start px-4" : "justify-start px-4"} h-12 rounded-xl font-medium transition-all duration-300
                     ${
                       activeTab === item.id
                         ? "bg-primary/10 text-primary border border-primary/20 shadow-lg"
@@ -154,7 +152,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                 >
                   <div
                     className={`flex items-center ${
-                      isCollapsed ? "" : "gap-3"
+                      isCollapsed ? "md:gap-0 gap-3" : "gap-3"
                     }`}
                   >
                     <div
@@ -162,7 +160,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                     >
                       <item.icon className="h-4 w-4" />
                     </div>
-                    {!isCollapsed && <span>{item.label}</span>}
+                    <span className={isCollapsed ? "md:hidden" : ""}>{item.label}</span>
                   </div>
                 </Button>
 
@@ -184,18 +182,18 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
               onClick={() => signOut({ redirectUrl: "/" })}
               variant="ghost"
               className={`
-                w-full ${isCollapsed ? "justify-center px-0" : "justify-start px-4"} h-12 rounded-xl font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all duration-300
+                w-full ${isCollapsed ? "md:justify-center md:px-0 justify-start px-4" : "justify-start px-4"} h-12 rounded-xl font-medium text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all duration-300
               `}
             >
               <div
                 className={`flex items-center ${
-                  isCollapsed ? "" : "gap-3"
+                  isCollapsed ? "md:gap-0 gap-3" : "gap-3"
                 }`}
               >
                 <div className="p-1.5 rounded-lg bg-gradient-to-br from-red-500/20 to-red-600/20">
                   <LogOut className="h-4 w-4" />
                 </div>
-                {!isCollapsed && <span>Logout</span>}
+                <span className={isCollapsed ? "md:hidden" : ""}>Logout</span>
               </div>
             </Button>
 
