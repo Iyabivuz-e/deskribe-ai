@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import {
@@ -18,6 +18,7 @@ interface GeneratorFormProps {
   onGenerate?: (description: string, industry: string) => Promise<void>;
   isLoading?: boolean;
   disabled?: boolean;
+  onSuccess?: () => void; // Callback for successful generation
 }
 
 const industries = [
@@ -37,10 +38,24 @@ export default function GeneratorForm({
   onGenerate = async () => {},
   isLoading = false,
   disabled = false,
+  onSuccess,
 }: GeneratorFormProps) {
   const [description, setDescription] = useState("");
   const [industry, setIndustry] = useState("technology");
   const [charCount, setCharCount] = useState(0);
+  const [previousIsLoading, setPreviousIsLoading] = useState(false);
+
+  // Clear form when generation is successful
+  useEffect(() => {
+    if (previousIsLoading && !isLoading) {
+      // Generation just finished (was loading, now not loading)
+      setDescription("");
+      setCharCount(0);
+      setIndustry("technology");
+      onSuccess?.(); // Call success callback for auto-scroll
+    }
+    setPreviousIsLoading(isLoading);
+  }, [isLoading, previousIsLoading, onSuccess]);
 
   const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -53,8 +68,6 @@ export default function GeneratorForm({
     if (description.trim().length === 0) return;
     await onGenerate(description, industry);
   };
-
-  const selectedIndustry = industries.find(ind => ind.value === industry);
 
   return (
     <Card className="group relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-xl">

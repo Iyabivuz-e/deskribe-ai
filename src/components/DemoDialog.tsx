@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +25,7 @@ const DemoDialog = ({
 }: DemoDialogProps) => {
  
   const [mounted, setMounted] = useState(false);
+  const outputRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
   const {
@@ -38,6 +39,17 @@ const DemoDialog = ({
     handleRegenerate,
     copyToClipboard,
   } = useGenerate();
+
+  // Function to scroll to generated output
+  const scrollToOutput = () => {
+    setTimeout(() => {
+      outputRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest'
+      });
+    }, 100);
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -86,7 +98,11 @@ const DemoDialog = ({
         </DialogHeader>
 
         <div className="relative z-10 space-y-8 py-6 overflow-y-auto max-h-[calc(95vh-200px)]">
-          <GeneratorForm onGenerate={handleGenerate} isLoading={isGenerating} />
+          <GeneratorForm
+            onGenerate={handleGenerate}
+            isLoading={isGenerating}
+            onSuccess={scrollToOutput}
+          />
 
           {/* Error Display */}
           {error && (
@@ -97,7 +113,7 @@ const DemoDialog = ({
 
           {/* Generated Output */}
           {hasGenerated && generatedOutput && (
-            <div className="animate-in slide-in-from-bottom-4 duration-500">
+            <div ref={outputRef} className="animate-in slide-in-from-bottom-4 duration-500">
               <OutputCard
                 generatedText={generatedOutput.generated}
                 onRegenerate={handleRegenerate}

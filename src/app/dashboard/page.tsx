@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -76,6 +76,10 @@ export default function DashboardPage() {
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { user, userProfile } = useUserProfile();
+
+  // Ref for auto-scrolling to generated output
+  const outputRef = useRef<HTMLDivElement>(null);
+
   const {
     isGenerating,
     generatedOutput,
@@ -87,6 +91,17 @@ export default function DashboardPage() {
     handleRegenerate,
     copyToClipboard,
   } = useGenerate();
+
+  // Function to scroll to generated output
+  const scrollToOutput = () => {
+    setTimeout(() => {
+      outputRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest'
+      });
+    }, 100); // Small delay to ensure the output is rendered
+  };
 
   // Handle hamburger click
   const handleHamburgerClick = () => {
@@ -331,6 +346,7 @@ export default function DashboardPage() {
                             <GeneratorForm
                               onGenerate={handleGenerate}
                               isLoading={isGenerating}
+                              onSuccess={scrollToOutput}
                             />
                           </CardContent>
                         </Card>
@@ -343,7 +359,7 @@ export default function DashboardPage() {
 
                         {/* Generated Output */}
                         {hasGenerated && generatedOutput && (
-                          <div className="animate-in slide-in-from-bottom-4 duration-500">
+                          <div ref={outputRef} className="animate-in slide-in-from-bottom-4 duration-500">
                             <OutputCard
                               generatedText={generatedOutput.generated}
                               onRegenerate={handleRegenerate}

@@ -103,19 +103,32 @@
 // app/api/create-checkout/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
-import getCurrentUserProfile from '@/lib/auth';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-utils';
 import { STRIPE_PRICE_IDS } from '@/lib/plans';
 
 export async function POST(request: NextRequest) {
   try {
-    // Get authenticated user profile
-    const userProfile = await getCurrentUserProfile()
-    
+    // Use getAuth from request instead of getCurrentUserProfile to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'Unauthorized. Please sign in to continue.' },
+        { status: 401 }
+      );
+    }
+
+    // Get user profile from database
+    const { default: prisma } = await import("@/lib/prisma");
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
     if (!userProfile) {
       return NextResponse.json(
-        { error: 'Unauthorized. Please sign in to continue.' }, 
-        { status: 401 }
+        { error: 'User profile not found. Please try signing in again.' },
+        { status: 404 }
       );
     }
 

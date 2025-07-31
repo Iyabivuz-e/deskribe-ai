@@ -1,5 +1,4 @@
-import { NextResponse } from 'next/server';
-import { currentUser } from "@clerk/nextjs/server";
+import { NextResponse, NextRequest } from 'next/server';
 
 // Dynamic import to avoid build-time database connection issues
 async function getPrismaClient() {
@@ -12,21 +11,32 @@ async function getPrismaClient() {
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    // Check authentication first
-    const user = await currentUser();
-    if (!user) {
+    // Use getAuth from request instead of currentUser() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
+
+    if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Get Prisma client dynamically
     const prisma = await getPrismaClient();
-    
+
+    // Find user profile first
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    if (!userProfile) {
+      return NextResponse.json({ error: 'User profile not found' }, { status: 404 });
+    }
+
     // Filter by user ID to ensure users only see their own history
     const history = await prisma.generation.findMany({
       where: {
-        user_id: user?.id // Assuming you have a user_id field
+        user_id: userProfile.id // Use the user profile ID
       },
       orderBy: {
         created_at: 'desc'
@@ -49,10 +59,13 @@ export async function GET() {
   }
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) {
+    // Use getAuth from request instead of currentUser() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
+
+    if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -64,12 +77,21 @@ export async function DELETE(request: Request) {
     }
 
     const prisma = await getPrismaClient();
-    
+
+    // Find user profile first
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    if (!userProfile) {
+      return NextResponse.json({ error: 'User profile not found' }, { status: 404 });
+    }
+
     // Ensure user can only delete their own records
     await prisma.generation.deleteMany({
       where: {
         id: id,
-        user_id: user?.id
+        user_id: userProfile.id
       }
     });
 
@@ -80,10 +102,13 @@ export async function DELETE(request: Request) {
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) {
+    // Use getAuth from request instead of currentUser() to avoid server-only issues
+    const { getAuth } = await import("@clerk/nextjs/server");
+    const { userId } = getAuth(request);
+
+    if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -96,12 +121,21 @@ export async function PATCH(request: Request) {
     }
 
     const prisma = await getPrismaClient();
-    
+
+    // Find user profile first
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: userId }
+    });
+
+    if (!userProfile) {
+      return NextResponse.json({ error: 'User profile not found' }, { status: 404 });
+    }
+
     // Ensure user can only update their own records
     const updated = await prisma.generation.updateMany({
       where: {
         id: id,
-        user_id: user?.id
+        user_id: userProfile.id
       },
       data: {
         output_text: output_text
