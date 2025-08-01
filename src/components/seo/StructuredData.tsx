@@ -35,13 +35,13 @@ export const organizationSchema = {
   "operatingSystem": "Web Browser",
   "softwareVersion": "1.0",
   "description": "AI-powered invoice line item generator for professionals",
-  "url": "https://your-domain.com",
-  "screenshot": "https://your-domain.com/app-screenshot.png",
-  "softwareHelp": "https://your-domain.com/help",
+  "url": process.env.NEXT_PUBLIC_URL || "https://deskribe.ai",
+  "screenshot": `${process.env.NEXT_PUBLIC_URL || "https://deskribe.ai"}/app-screenshot.png`,
+  "softwareHelp": `${process.env.NEXT_PUBLIC_URL || "https://deskribe.ai"}/support/help`,
   "author": {
     "@type": "Organization",
     "name": "Deskribe AI",
-    "url": "https://your-domain.com"
+    "url": process.env.NEXT_PUBLIC_URL || "https://deskribe.ai"
   },
   "provider": {
     "@type": "Organization",

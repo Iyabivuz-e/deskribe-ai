@@ -2,7 +2,7 @@
 import { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://your-domain.com' // Replace with your actual domain
+  const baseUrl = process.env.NEXT_PUBLIC_URL || 'https://deskribe.ai'
   const currentDate = new Date()
   
   // Static pages

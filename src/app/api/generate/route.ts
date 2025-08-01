@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateInvoiceWithOllama } from "@/lib/ai";
 import { PrismaClient } from "@/generated/prisma";
 import { canUserGenerate, SUBSCRIPTION_LIMITS } from "@/lib/constants";
+import { rateLimit, rateLimiters, getPremiumRateLimit } from "@/lib/rate-limit";
+import { validateInput, schemas, sanitize } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
     const prisma = new PrismaClient();
@@ -13,6 +15,28 @@ export async function POST(request: NextRequest) {
 
         if (!userId) {
             return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+        }
+
+        // Apply rate limiting
+        const rateLimitResult = await rateLimit(request, rateLimiters.generate, `user:${userId}`);
+
+        if (!rateLimitResult.success) {
+            return NextResponse.json(
+                {
+                    error: "Rate limit exceeded. Please try again later.",
+                    limit: rateLimitResult.limit,
+                    remaining: rateLimitResult.remaining,
+                    reset: rateLimitResult.reset
+                },
+                {
+                    status: 429,
+                    headers: {
+                        'X-RateLimit-Limit': rateLimitResult.limit.toString(),
+                        'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+                        'X-RateLimit-Reset': rateLimitResult.reset.toISOString(),
+                    }
+                }
+            );
         }
 
         // Try to find existing user profile
@@ -46,12 +70,24 @@ export async function POST(request: NextRequest) {
             console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
         }
 
-        const { input, industry } = await request.json();
-        if (!input) {
+        // Parse and validate request body
+        const body = await request.json();
+        const validation = validateInput(schemas.generateInput, {
+            input: body.input,
+            type: body.type || 'invoice',
+            format: body.format || 'json'
+        });
+
+        if (!validation.success || !validation.data) {
             return NextResponse.json({
-                error: "The input is required to generate invoice"
+                error: "Invalid input data",
+                details: validation.errors
             }, { status: 400 });
         }
+
+        // Sanitize input to prevent XSS and injection attacks
+        const sanitizedInput = await sanitize.text(validation.data.input);
+        const industry = body.industry ? await sanitize.text(body.industry) : undefined;
 
         const isPremium = userProfile.subscription_status === "premium";
 
@@ -63,8 +99,8 @@ export async function POST(request: NextRequest) {
             }, { status: 403 });
         }
 
-        // Generate the description
-        const description = await generateInvoiceWithOllama(input, industry);
+        // Generate the description with sanitized input
+        const description = await generateInvoiceWithOllama(sanitizedInput, industry);
 
         // Use transaction to ensure data consistency
         const result = await prisma.$transaction(async (tx) => {
@@ -72,7 +108,7 @@ export async function POST(request: NextRequest) {
             const generation = await tx.generation.create({
                 data: {
                     user_id: userProfile.id,
-                    input_text: input,
+                    input_text: sanitizedInput,
                     output_text: description,
                     industry: industry || 'General'
                 }

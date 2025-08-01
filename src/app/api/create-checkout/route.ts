@@ -105,6 +105,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { getOrCreateStripeCustomer } from '@/lib/stripe-utils';
 import { STRIPE_PRICE_IDS } from '@/lib/plans';
+import { rateLimit, rateLimiters } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
@@ -116,6 +117,28 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in to continue.' },
         { status: 401 }
+      );
+    }
+
+    // Apply rate limiting for payment endpoints
+    const rateLimitResult = await rateLimit(request, rateLimiters.payment, `user:${userId}`);
+
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        {
+          error: "Too many payment attempts. Please try again later.",
+          limit: rateLimitResult.limit,
+          remaining: rateLimitResult.remaining,
+          reset: rateLimitResult.reset
+        },
+        {
+          status: 429,
+          headers: {
+            'X-RateLimit-Limit': rateLimitResult.limit.toString(),
+            'X-RateLimit-Remaining': rateLimitResult.remaining.toString(),
+            'X-RateLimit-Reset': rateLimitResult.reset.toISOString(),
+          }
+        }
       );
     }
 
