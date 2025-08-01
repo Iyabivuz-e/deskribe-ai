@@ -91,9 +91,8 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
         {/* Top section */}
         <div className="flex-1 p-6">
           <div
-            className={`flex items-center mb-8 ${
-              isCollapsed ? "justify-center" : "justify-between"
-            }`}
+            className={`flex items-center mb-8 ${isCollapsed ? "justify-center" : "justify-between"
+              }`}
           >
             {!isCollapsed && (
               <div className="flex items-center gap-3">
@@ -112,11 +111,15 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
               </div>
             )}
             {isCollapsed && (
-              <div className="relative">
+              <div className="relative flex w-full gap-3 justify-center items-center">
                 <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 dark:from-black dark:to-slate-900 flex items-center justify-center shadow-lg border border-primary/20 dark:border-slate-600">
                   <Sparkles className="h-5 w-5 text-white dark:text-yellow-300 drop-shadow-sm" />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60"></div>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+                  Deskribe AI
+                </h1>
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60">
+                </div>
               </div>
             )}
             <Button
@@ -137,10 +140,9 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                   variant={activeTab === item.id ? "secondary" : "ghost"}
                   className={`
                     w-full ${isCollapsed ? "md:justify-center md:px-0 justify-start px-4" : "justify-start px-4"} h-12 rounded-xl font-medium transition-all duration-300
-                    ${
-                      activeTab === item.id
-                        ? "bg-primary/10 text-primary border border-primary/20 shadow-lg"
-                        : "hover:bg-muted/50 hover:translate-x-1"
+                    ${activeTab === item.id
+                      ? "bg-primary/10 text-primary border border-primary/20 shadow-lg"
+                      : "hover:bg-muted/50 hover:translate-x-1"
                     }
                   `}
                   onClick={() => {
@@ -151,9 +153,8 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                   }}
                 >
                   <div
-                    className={`flex items-center ${
-                      isCollapsed ? "md:gap-0 gap-3" : "gap-3"
-                    }`}
+                    className={`flex items-center ${isCollapsed ? "md:gap-0 gap-3" : "gap-3"
+                      }`}
                   >
                     <div
                       className={`p-1.5 rounded-lg bg-gradient-to-br ${item.accent}`}
@@ -186,9 +187,8 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
               `}
             >
               <div
-                className={`flex items-center ${
-                  isCollapsed ? "md:gap-0 gap-3" : "gap-3"
-                }`}
+                className={`flex items-center ${isCollapsed ? "md:gap-0 gap-3" : "gap-3"
+                  }`}
               >
                 <div className="p-1.5 rounded-lg bg-gradient-to-br from-red-500/20 to-red-600/20">
                   <LogOut className="h-4 w-4" />

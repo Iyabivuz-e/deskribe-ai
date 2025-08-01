@@ -218,8 +218,12 @@ export default function DashboardPage() {
 
         {/* Enhanced Sticky Header - Outside main content for proper sticky behavior */}
         <div className={`fixed top-0 right-0 z-50 transition-all duration-300 ${
+          // Desktop behavior (unchanged)
           isCollapsed ? 'md:left-20' : 'md:left-72'
-        } left-0 ${
+        } ${
+          // Mobile behavior - adjust left position when sidebar is open
+          sidebarOpen ? 'left-72' : 'left-0'
+        } ${
           isScrolled
             ? 'bg-card/95 backdrop-blur-xl border-b border-border/50 shadow-lg'
             : 'bg-card/80 backdrop-blur-sm border-b border-border/30'
