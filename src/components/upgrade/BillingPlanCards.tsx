@@ -28,20 +28,27 @@ export default function BillingPlanCards() {
             return;
         }
 
+        if (isPremium) {
+            alert("You're already on the Premium plan!");
+            return;
+        }
+
         setIsUpgrading(true);
         try {
-            const priceId = billingCycle === 'monthly' 
-                ? STRIPE_PRICE_IDS.PREMIUM_MONTHLY 
+            const priceId = billingCycle === 'monthly'
+                ? STRIPE_PRICE_IDS.PREMIUM_MONTHLY
                 : STRIPE_PRICE_IDS.PREMIUM_YEARLY;
 
-            const response = await fetch('api/create-checkout', {
+            const response = await fetch('/api/create-checkout', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     priceId: priceId,
-                    billingCycle: billingCycle
+                    billingCycle: billingCycle,
+                    successUrl: `${window.location.origin}/dashboard?upgrade=success`,
+                    cancelUrl: `${window.location.origin}/pricing?upgrade=cancelled`,
                 }),
             });
 
@@ -74,11 +81,14 @@ export default function BillingPlanCards() {
 
         setIsManaging(true);
         try {
-            const response = await fetch('api/manage-subscription', {
+            const response = await fetch('/api/manage-subscription', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                body: JSON.stringify({
+                    action: 'get_billing_portal'
+                }),
             });
 
             const data = await response.json();
@@ -96,6 +106,41 @@ export default function BillingPlanCards() {
         } catch (error:any) {
             console.error('Manage subscription error:', error);
             alert(error.message || 'Failed to open subscription management. Please try again.');
+        } finally {
+            setIsManaging(false);
+        }
+    };
+
+    // Handle subscription cancellation
+    const handleCancelSubscription = async () => {
+        if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.')) {
+            return;
+        }
+
+        setIsManaging(true);
+        try {
+            const response = await fetch('/api/manage-subscription', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'cancel'
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to cancel subscription');
+            }
+
+            alert(data.message || 'Subscription cancelled successfully');
+            // Refresh the page to update the UI
+            window.location.reload();
+        } catch (error: any) {
+            console.error('Cancel subscription error:', error);
+            alert(error.message || 'Failed to cancel subscription. Please try again.');
         } finally {
             setIsManaging(false);
         }

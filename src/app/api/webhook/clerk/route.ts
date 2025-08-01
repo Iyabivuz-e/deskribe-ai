@@ -156,11 +156,44 @@ export async function POST(req: NextRequest) {
     try {
       const { id: clerkUserId } = evt.data;
 
+      // Find user profile first to get Stripe customer ID
+      const userProfile = await prisma.userProfile.findUnique({
+        where: { clerk_user_id: clerkUserId },
+        include: { subscriptions: true }
+      });
+
+      if (!userProfile) {
+        console.log(`No user profile found for Clerk user: ${clerkUserId}`);
+        return NextResponse.json({ message: 'User profile not found' });
+      }
+
+      // Cancel any active Stripe subscriptions
+      if (userProfile.stripe_customer_id) {
+        try {
+          const { stripe } = await import('@/lib/stripe');
+
+          // Get active subscriptions
+          const subscriptions = await stripe.subscriptions.list({
+            customer: userProfile.stripe_customer_id,
+            status: 'active',
+          });
+
+          // Cancel all active subscriptions
+          for (const subscription of subscriptions.data) {
+            await stripe.subscriptions.cancel(subscription.id);
+            console.log(`Cancelled Stripe subscription: ${subscription.id}`);
+          }
+        } catch (stripeError) {
+          console.error('Error cancelling Stripe subscriptions:', stripeError);
+          // Continue with database cleanup even if Stripe fails
+        }
+      }
+
       // Delete user profile and related data
       await prisma.$transaction(async (tx) => {
         // Delete generations first (if any foreign key constraints)
         await tx.generation.deleteMany({
-          where: { 
+          where: {
             user: { clerk_user_id: clerkUserId }
           }
         });
@@ -178,8 +211,8 @@ export async function POST(req: NextRequest) {
         });
       });
 
-      console.log(`✅ Deleted user profile for ${clerkUserId}`);
-      
+      console.log(`✅ Deleted user profile and cancelled subscriptions for ${clerkUserId}`);
+
       return NextResponse.json({ message: 'User profile deleted successfully' });
 
     } catch (error) {

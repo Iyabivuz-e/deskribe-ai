@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
 
     // Create checkout session with comprehensive metadata
     const session = await stripe.checkout.sessions.create({
-      customer: customerId,
+      customer: customerId, // Use existing customer ID (don't use customer_email when customer is specified)
       line_items: [
         {
           price: priceId,
@@ -166,14 +166,15 @@ export async function POST(request: NextRequest) {
         },
       ],
       mode: 'subscription',
-      success_url: `${process.env.NEXT_PUBLIC_URL}/dashboard?success=true&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_URL}/upgrade?canceled=true`,
+      success_url: `${process.env.NEXT_PUBLIC_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_URL}/payment/failed?cancelled=true&reason=Payment cancelled by user`,
       allow_promotion_codes: true,
       billing_address_collection: 'required',
       customer_update: {
         address: 'auto',
         name: 'auto',
       },
+      client_reference_id: userProfile.clerk_user_id, // For verification
       // Enhanced metadata for webhook processing
       metadata: {
         clerk_user_id: userProfile.clerk_user_id,
@@ -188,8 +189,6 @@ export async function POST(request: NextRequest) {
           user_email: userProfile.email, // Backup identifier
         },
       },
-      // Optional: Add customer email for better UX
-      customer_email: userProfile.email,
     });
 
     console.log(`✅ Checkout session created for user ${userProfile.clerk_user_id}: ${session.id}`);

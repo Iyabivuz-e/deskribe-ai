@@ -13,14 +13,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Import prisma and currentUser separately
-    const [
-      { currentUser },
-      { default: prisma }
-    ] = await Promise.all([
-      import("@clerk/nextjs/server"),
-      import("@/lib/prisma")
-    ]);
+    // Import prisma
+    const { default: prisma } = await import("@/lib/prisma");
 
     // Try to find existing user profile
     let user = await prisma.userProfile.findUnique({
@@ -31,28 +25,44 @@ export async function GET(request: NextRequest) {
     if (!user) {
       console.log(`Creating new user profile for Clerk user: ${userId}`);
 
-      // Get user details from Clerk
-      const clerkUser = await currentUser();
+      // Create user profile with basic information
+      // We'll update the email later when we have access to it
+      try {
+        user = await prisma.userProfile.create({
+          data: {
+            clerk_user_id: userId,
+            email: `user_${userId.slice(-8)}@temp.local`, // Temporary email, will be updated
+            subscription_status: 'free',
+            free_generations_used: 0,
+          },
+        });
 
-      if (!clerkUser) {
-        console.error('Could not fetch user details from Clerk');
-        return NextResponse.json(
-          { error: "Could not fetch user details" },
-          { status: 500 }
-        );
-      }
+        console.log(`✅ Created user profile for ${userId}`);
+      } catch (error: any) {
+        console.error('Error creating user profile:', error);
 
-      // Create user profile in database
-      user = await prisma.userProfile.create({
-        data: {
-          clerk_user_id: userId,
-          email: clerkUser.emailAddresses[0]?.emailAddress || '',
-          subscription_status: 'free',
-          free_generations_used: 0,
+        // Check if it's a unique constraint error (user might have been created by another request)
+        if (error.code === 'P2002') {
+          // Try to fetch the user again
+          user = await prisma.userProfile.findUnique({
+            where: { clerk_user_id: userId }
+          });
+
+          if (user) {
+            console.log(`User profile found after unique constraint error`);
+          } else {
+            return NextResponse.json(
+              { error: "Failed to create user profile" },
+              { status: 500 }
+            );
+          }
+        } else {
+          return NextResponse.json(
+            { error: "Failed to create user profile" },
+            { status: 500 }
+          );
         }
-      });
-
-      console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
+      }
     }
 
     console.log(user)

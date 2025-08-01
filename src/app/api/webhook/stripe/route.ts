@@ -256,6 +256,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { PrismaClient } from '@/generated/prisma';
+import { emailService } from '@/lib/email';
 import Stripe from 'stripe';
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
@@ -313,6 +314,24 @@ export async function POST(request: NextRequest) {
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice;
         await handlePaymentFailed(invoice, prisma);
+        break;
+      }
+
+      case 'charge.dispute.created': {
+        const dispute = event.data.object as Stripe.Dispute;
+        await handleChargeDispute(dispute, prisma);
+        break;
+      }
+
+      case 'customer.subscription.trial_will_end': {
+        const subscription = event.data.object as Stripe.Subscription;
+        await handleTrialWillEnd(subscription, prisma);
+        break;
+      }
+
+      case 'invoice.payment_action_required': {
+        const invoice = event.data.object as Stripe.Invoice;
+        await handlePaymentActionRequired(invoice, prisma);
         break;
       }
 
@@ -487,6 +506,15 @@ async function handleSubscriptionDeleted(
     // Find user with fallback methods
     const userProfile = await findUserProfile(clerkUserId, stripeCustomerId, prisma);
 
+    // Get customer details for email
+    const customer = await stripe.customers.retrieve(stripeCustomerId) as Stripe.Customer;
+
+    // Determine plan name and end date
+    const planName = subscription.items.data[0]?.price.recurring?.interval === 'year'
+      ? 'Premium Annual'
+      : 'Premium Monthly';
+    const endDate = new Date(subscription.current_period_end * 1000);
+
     await prisma.$transaction(async (tx) => {
       // Update subscription status
       await tx.subscription.update({
@@ -501,6 +529,16 @@ async function handleSubscriptionDeleted(
       });
     });
 
+    // Send subscription cancelled email
+    if (customer.email && !customer.deleted) {
+      await emailService.sendSubscriptionCancelledEmail(
+        customer.email,
+        customer.name || 'Valued Customer',
+        planName,
+        endDate
+      );
+    }
+
     console.log(`❌ User ${userProfile.clerk_user_id} subscription cancelled`);
   } catch (error) {
     console.error('Error in handleSubscriptionDeleted:', error);
@@ -513,13 +551,13 @@ async function handlePaymentSucceeded(
   prisma: PrismaClient
 ) {
   console.log('Processing invoice.payment_succeeded:', invoice.id);
-  
+
   try {
     if (invoice.subscription) {
       const subscription = await stripe.subscriptions.retrieve(
         invoice.subscription as string
       );
-      
+
       const clerkUserId = subscription.metadata?.clerk_user_id;
       const stripeCustomerId = subscription.customer as string;
 
@@ -531,6 +569,27 @@ async function handlePaymentSucceeded(
         where: { id: userProfile.id },
         data: { subscription_status: 'premium' },
       });
+
+      // Get customer details for email
+      const customer = await stripe.customers.retrieve(stripeCustomerId) as Stripe.Customer;
+
+      // Determine plan name and next billing date
+      const planName = subscription.items.data[0]?.price.recurring?.interval === 'year'
+        ? 'Premium Annual'
+        : 'Premium Monthly';
+      const nextBillingDate = new Date(subscription.current_period_end * 1000);
+
+      // Send payment success email
+      if (customer.email && !customer.deleted) {
+        await emailService.sendPaymentSuccessEmail(
+          customer.email,
+          customer.name || 'Valued Customer',
+          invoice.amount_paid,
+          invoice.currency,
+          planName,
+          nextBillingDate
+        );
+      }
 
       console.log(`✅ Payment succeeded for user ${userProfile.clerk_user_id}`);
     }
@@ -545,18 +604,42 @@ async function handlePaymentFailed(
   prisma: PrismaClient
 ) {
   console.log('Processing invoice.payment_failed:', invoice.id);
-  
+
   try {
     if (invoice.subscription) {
       const subscription = await stripe.subscriptions.retrieve(
         invoice.subscription as string
       );
-      
+
       const clerkUserId = subscription.metadata?.clerk_user_id;
       const stripeCustomerId = subscription.customer as string;
 
       // Find user with fallback methods
       const userProfile = await findUserProfile(clerkUserId, stripeCustomerId, prisma);
+
+      // Get customer details for email
+      const customer = await stripe.customers.retrieve(stripeCustomerId) as Stripe.Customer;
+
+      // Determine plan name and retry date
+      const planName = subscription.items.data[0]?.price.recurring?.interval === 'year'
+        ? 'Premium Annual'
+        : 'Premium Monthly';
+
+      // Calculate next retry date (Stripe typically retries after 3 days)
+      const retryDate = new Date();
+      retryDate.setDate(retryDate.getDate() + 3);
+
+      // Send payment failed email
+      if (customer.email && !customer.deleted) {
+        await emailService.sendPaymentFailedEmail(
+          customer.email,
+          customer.name || 'Valued Customer',
+          invoice.amount_due,
+          invoice.currency,
+          planName,
+          retryDate
+        );
+      }
 
       console.log(`❌ Payment failed for user ${userProfile.clerk_user_id}`);
       // Note: We don't automatically downgrade on first payment failure
@@ -565,5 +648,77 @@ async function handlePaymentFailed(
   } catch (error) {
     console.error('Error in handlePaymentFailed:', error);
     // Don't throw here - payment failures are expected sometimes
+  }
+}
+
+async function handleChargeDispute(
+  dispute: Stripe.Dispute,
+  prisma: PrismaClient
+) {
+  console.log('Processing charge.dispute.created:', dispute.id);
+
+  try {
+    // Log dispute for manual review
+    console.log(`🚨 Dispute created: ${dispute.id}, Amount: ${dispute.amount}, Reason: ${dispute.reason}`);
+
+    // You could implement additional logic here:
+    // - Send notification to admin
+    // - Log to monitoring system
+    // - Create support ticket
+
+  } catch (error) {
+    console.error('Error in handleChargeDispute:', error);
+    // Don't throw - disputes need manual handling anyway
+  }
+}
+
+async function handleTrialWillEnd(
+  subscription: Stripe.Subscription,
+  prisma: PrismaClient
+) {
+  console.log('Processing customer.subscription.trial_will_end:', subscription.id);
+
+  try {
+    const clerkUserId = subscription.metadata?.clerk_user_id;
+    const stripeCustomerId = subscription.customer as string;
+
+    // Find user with fallback methods
+    const userProfile = await findUserProfile(clerkUserId, stripeCustomerId, prisma);
+    const customer = await stripe.customers.retrieve(stripeCustomerId) as Stripe.Customer;
+
+    // Send trial ending notification (you can implement this email template)
+    console.log(`⏰ Trial ending soon for user ${userProfile.clerk_user_id}`);
+
+  } catch (error) {
+    console.error('Error in handleTrialWillEnd:', error);
+    // Don't throw - this is just a notification
+  }
+}
+
+async function handlePaymentActionRequired(
+  invoice: Stripe.Invoice,
+  prisma: PrismaClient
+) {
+  console.log('Processing invoice.payment_action_required:', invoice.id);
+
+  try {
+    if (invoice.subscription) {
+      const subscription = await stripe.subscriptions.retrieve(
+        invoice.subscription as string
+      );
+
+      const clerkUserId = subscription.metadata?.clerk_user_id;
+      const stripeCustomerId = subscription.customer as string;
+
+      // Find user with fallback methods
+      const userProfile = await findUserProfile(clerkUserId, stripeCustomerId, prisma);
+
+      console.log(`🔐 Payment action required for user ${userProfile.clerk_user_id}`);
+
+      // You could send an email notification here about 3D Secure or other payment actions
+    }
+  } catch (error) {
+    console.error('Error in handlePaymentActionRequired:', error);
+    // Don't throw - this is just a notification
   }
 }
