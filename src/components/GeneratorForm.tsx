@@ -36,12 +36,11 @@ export default function GeneratorForm({
   const [industry, setIndustry] = useState("technology");
   const [charCount, setCharCount] = useState(0);
   const [previousIsLoading, setPreviousIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>("generator");
-
+  
   const { userProfile } = useUserProfile();
-
+  
   // Check if user has hit their quota
-  const hasHitQuota = !isUserPremium(userProfile?.subscription_status) &&
+  const hasHitQuota = !isUserPremium(userProfile?.subscription_status) && 
     (userProfile?.free_generations_used || 0) >= SUBSCRIPTION_LIMITS.FREE_MONTHLY_LIMIT;
 
   // Clear form when generation is successful
@@ -65,14 +64,13 @@ export default function GeneratorForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length === 0) return;
-
+    
     // Check quota before generating
     if (hasHitQuota) {
-      setActiveTab("upgrade")
       onUpgrade?.();
       return;
     }
-
+    
     await onGenerate(description, industry);
   };
 
@@ -172,10 +170,11 @@ export default function GeneratorForm({
             <Button
               type="submit"
               size="lg"
-              className={`group relative h-12 px-8 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${hasHitQuota
+              className={`group relative h-12 px-8 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${
+                hasHitQuota 
                   ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
                   : 'bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground'
-                }`}
+              }`}
               disabled={isLoading || disabled || (!hasHitQuota && description.trim().length === 0)}
             >
               {isLoading ? (

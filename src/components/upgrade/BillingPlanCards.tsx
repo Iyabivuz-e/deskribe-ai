@@ -18,7 +18,7 @@ export default function BillingPlanCards() {
     const isFree = !isPremium;
     
     // Get pricing based on billing cycle
-    const premiumPrice = billingCycle === 'monthly' ? 15 : Math.floor(119 / 12);
+    const premiumPrice = billingCycle === 'monthly' ? 15 : 119;
     const yearlyDiscount = billingCycle === 'yearly' ? Math.round(((15 * 12 - 119) / (15 * 12)) * 100) : 0;
 
     // Handle upgrade to premium
@@ -149,7 +149,7 @@ export default function BillingPlanCards() {
     // Show loading state while user profile is being fetched
     if (loading) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
+            <div className="flex items-center bg-muted rounded-lg p-1 gap-6 animate-pulse">
                 <div className="h-80 bg-gray-200 rounded-lg"></div>
                 <div className="h-80 bg-gray-200 rounded-lg"></div>
             </div>
@@ -238,7 +238,7 @@ export default function BillingPlanCards() {
                     <div className="text-3xl font-bold">
                         ${premiumPrice}
                         <span className="text-sm font-normal text-muted-foreground">
-                            /{billingCycle === 'monthly' ? 'month' : 'month'}
+                            /{billingCycle === 'monthly' ? 'month' : 'yearly'}
                         </span>
                         {billingCycle === 'yearly' && (
                             <div className="text-sm text-green-600 font-normal">

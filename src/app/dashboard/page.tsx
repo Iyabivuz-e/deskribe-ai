@@ -33,7 +33,9 @@ import ExportOptions from "@/components/ExportOptions";
 import BulkGenerator from "@/components/BulkGenerator";
 import PremiumPreview from "@/components/PremiumPreview";
 import WelcomeModal from "@/components/WelcomeModal";
+// import UpgradeModal from "@/components/UpgradeModal";
 import { useScrollBehavior } from "@/hooks/useScrollBehavior";
+import UpgradeModal from "@/components/upgrade/UpgradeModel";
 // import { Metadata } from 'next'
 
 // export const metadata: Metadata = {
@@ -68,9 +70,6 @@ import { useScrollBehavior } from "@/hooks/useScrollBehavior";
 //   }
 // }
 
-
-
-
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(true); // Default to collapsed (icon-only)
@@ -78,6 +77,7 @@ export default function DashboardPage() {
 
   const [activeTab, setActiveTab] = useState<TabKey>("generator");
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [isHeroExpanded, setIsHeroExpanded] = useState(false);
 
   const [isUpgrading, setIsUpgrading] = useState(false);
@@ -98,8 +98,8 @@ export default function DashboardPage() {
     generatedOutput,
     hasGenerated,
     error,
-    showUpgradeModal,
-    setShowUpgradeModal,
+    showUpgradeModal: showUpgradeModalFromGenerator,
+    setShowUpgradeModal: setShowUpgradeModalFromGenerator,
     handleGenerate,
     handleRegenerate,
     copyToClipboard,
@@ -127,14 +127,8 @@ export default function DashboardPage() {
     }
   };
 
-  const handleUpgrade = async () => {
-    setIsUpgrading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setActiveTab("upgrade")
-    } finally {
-      setIsUpgrading(false);
-    }
+  const handleUpgrade = () => {
+    setShowUpgradeModal(true);
   };
 
   // Simulate loading effect
@@ -220,28 +214,26 @@ export default function DashboardPage() {
         <div className={`fixed top-0 right-0 z-50 transition-all duration-300 ${
           // Desktop behavior (unchanged)
           isCollapsed ? 'md:left-20' : 'md:left-72'
-        } ${
+          } ${
           // Mobile behavior - adjust left position when sidebar is open
           sidebarOpen ? 'left-72' : 'left-0'
-        } ${
-          isScrolled
+          } ${isScrolled
             ? 'bg-card/95 backdrop-blur-xl border-b border-border/50 shadow-lg'
             : 'bg-card/80 backdrop-blur-sm border-b border-border/30'
-        }`}>
+          }`}>
           {/* <div className="flex items-center justify-between p-4 md:p-6"> */}
-            <div className="flex justify-between items-center gap-4 p-4 md:p-6">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleHamburgerClick}
-                className="hover:bg-muted/50 rounded-xl transition-all duration-300"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
+          <div className="flex justify-between items-center gap-4 p-4 md:p-6">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleHamburgerClick}
+              className="hover:bg-muted/50 rounded-xl transition-all duration-300"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
 
-              
-              <ThemeSwitcher />
-            </div>
+            <ThemeSwitcher />
+          </div>
           {/* </div> */}
         </div>
 
@@ -254,11 +246,10 @@ export default function DashboardPage() {
               <div className="max-w-6xl mx-auto space-y-8">
                 {/* Smart Hero Section - Minimized by Default, Clickable to Expand */}
                 <div
-                  className={`relative overflow-hidden transition-all duration-500 ease-in-out cursor-pointer ${
-                    isHeroExpanded
+                  className={`relative overflow-hidden transition-all duration-500 ease-in-out cursor-pointer ${isHeroExpanded
                       ? 'transform scale-100 opacity-100'
                       : 'transform scale-95 opacity-80 hover:opacity-90'
-                  }`}
+                    }`}
                   style={{
                     maxHeight: isHeroExpanded ? 'auto' : '80px',
                   }}
@@ -286,23 +277,19 @@ export default function DashboardPage() {
                     </div>
                   )}
 
-                  <div className={`relative flex flex-col md:flex-row justify-between items-start md:items-center rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 ${
-                    isHeroExpanded ? 'gap-6 p-6' : 'gap-3 p-4'
-                  }`}>
-                    <div className={`flex-1 transition-all duration-300 ${
-                      isHeroExpanded ? 'space-y-3' : 'space-y-1'
+                  <div className={`relative flex flex-col md:flex-row justify-between items-start md:items-center rounded-2xl border bg-card/50 backdrop-blur-sm transition-all duration-300 ${isHeroExpanded ? 'gap-6 p-6' : 'gap-3 p-4'
                     }`}>
+                    <div className={`flex-1 transition-all duration-300 ${isHeroExpanded ? 'space-y-3' : 'space-y-1'
+                      }`}>
                       {/* Enhanced greeting with time-based message */}
                       <div className="flex items-center gap-3">
-                        <div className={`rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg transition-all duration-300 ${
-                          isHeroExpanded ? 'w-12 h-12' : 'w-8 h-8'
-                        }`}>
+                        <div className={`rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg transition-all duration-300 ${isHeroExpanded ? 'w-12 h-12' : 'w-8 h-8'
+                          }`}>
                           <span className={isHeroExpanded ? 'text-xl' : 'text-sm'}>👋</span>
                         </div>
                         <div>
-                          <h1 className={`font-bold bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent animate-gradient transition-all duration-300 ${
-                            isHeroExpanded ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'
-                          }`}>
+                          <h1 className={`font-bold bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent animate-gradient transition-all duration-300 ${isHeroExpanded ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'
+                            }`}>
                             Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, {user?.fullName || 'User'}!
                           </h1>
                           {isHeroExpanded && (
@@ -407,7 +394,7 @@ export default function DashboardPage() {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveTab("upgrade");
+                                setShowUpgradeModal(true);
                               }}
                               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white rounded-lg hover:from-yellow-600 hover:to-orange-600 transition-colors text-sm font-medium"
                             >
@@ -488,7 +475,7 @@ export default function DashboardPage() {
                               generatedText={generatedOutput.generated}
                               onRegenerate={handleRegenerate}
                               onCopy={copyToClipboard}
-                              onUpgrade={() => setActiveTab("upgrade")}
+                              onUpgrade={() => setShowUpgradeModal(true)}
                             />
 
                             {/* Export Options for Premium Users */}
@@ -497,7 +484,7 @@ export default function DashboardPage() {
                                 generatedText={generatedOutput.generated}
                                 inputText={generatedOutput.original || ""}
                                 industry="general"
-                                onUpgrade={() => setActiveTab("upgrade")}
+                                onUpgrade={() => setShowUpgradeModal(true)}
                               />
                             )}
                           </div>
@@ -506,13 +493,13 @@ export default function DashboardPage() {
                         {/* Premium Preview for Free Users */}
                         {!isUserPremium(userProfile?.subscription_status) && !hasGenerated && (
                           <div className="mt-8">
-                            <PremiumPreview onUpgrade={() => setActiveTab("upgrade")} />
+                            <PremiumPreview onUpgrade={() => setShowUpgradeModal(true)} />
                           </div>
                         )}
 
                         {/* Bulk Generator */}
                         <div className="mt-8">
-                          <BulkGenerator onUpgrade={() => setActiveTab("upgrade")} />
+                          <BulkGenerator onUpgrade={() => setShowUpgradeModal(true)} />
                         </div>
                       </TabsContent>
                       {isUserPremium(userProfile?.subscription_status) ? (
@@ -600,6 +587,12 @@ export default function DashboardPage() {
         isOpen={showWelcomeModal}
         onClose={handleWelcomeClose}
         userName={user?.firstName || undefined}
+      />
+
+      {/* Upgrade Modal */}
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
       />
     </div>
   );
