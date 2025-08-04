@@ -111,13 +111,10 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
               </div>
             )}
             {isCollapsed && (
-              <div className="relative flex w-full gap-3 justify-center items-center">
+              <div className="relative flex w-full gap-3 justify-between items-center">
                 <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 dark:from-black dark:to-slate-900 flex items-center justify-center shadow-lg border border-primary/20 dark:border-slate-600">
                   <Sparkles className="h-5 w-5 text-white dark:text-yellow-300 drop-shadow-sm" />
                 </div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                  Deskribe AI
-                </h1>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/50 to-primary/30 dark:from-black/50 dark:to-slate-800/30 rounded-2xl blur opacity-60">
                 </div>
               </div>
@@ -125,7 +122,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className="hover:bg-muted/50 rounded-xl md:hidden"
+              className="hover:bg-muted/50 rounded-full md:hidden"
               onClick={() => setSidebarOpen(false)}
             >
               <X className="h-5 w-5" />
@@ -157,7 +154,7 @@ const SideBarNav: React.FC<SideBarNavProps> = ({
                       }`}
                   >
                     <div
-                      className={`p-1.5 rounded-lg bg-gradient-to-br ${item.accent}`}
+                      className={`p-1.5 rounded-full bg-gradient-to-br ${item.accent}`}
                     >
                       <item.icon className="h-4 w-4" />
                     </div>
