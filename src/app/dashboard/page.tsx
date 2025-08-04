@@ -131,7 +131,7 @@ export default function DashboardPage() {
     setIsUpgrading(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      alert("Stripe checkout would open here!");
+      setActiveTab("upgrade")
     } finally {
       setIsUpgrading(false);
     }
