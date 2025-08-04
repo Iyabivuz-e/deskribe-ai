@@ -470,6 +470,7 @@ export default function DashboardPage() {
                               onGenerate={handleGenerate}
                               isLoading={isGenerating}
                               onSuccess={scrollToOutput}
+                              onUpgrade={handleUpgrade}
                             />
                           </CardContent>
                         </Card>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -12,49 +11,38 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Card, CardContent } from "./ui/card";
-import { Loader2, Sparkles, Zap } from "lucide-react";
+import { Loader2, Sparkles, Zap, Crown } from "lucide-react";
+import { TabKey } from "./sidenav/SideNav";
+import { industries } from "@/lib/industries";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import { isUserPremium, SUBSCRIPTION_LIMITS } from "@/lib/constants";
 
 interface GeneratorFormProps {
   onGenerate?: (description: string, industry: string) => Promise<void>;
   isLoading?: boolean;
   disabled?: boolean;
   onSuccess?: () => void; // Callback for successful generation
+  onUpgrade?: () => void; // Callback for upgrade action
 }
 
-const industries = [
-  { value: "technology", label: "Technology & Software", icon: "💻" },
-  { value: "web-development", label: "Web Development", icon: "🌐" },
-  { value: "mobile-development", label: "Mobile Development", icon: "📱" },
-  { value: "design", label: "Design & Creative", icon: "🎨" },
-  { value: "ui-ux", label: "UI/UX Design", icon: "🎯" },
-  { value: "marketing", label: "Digital Marketing", icon: "📈" },
-  { value: "content-marketing", label: "Content Marketing", icon: "✍️" },
-  { value: "seo", label: "SEO & Analytics", icon: "🔍" },
-  { value: "consulting", label: "Business Consulting", icon: "💼" },
-  { value: "project-management", label: "Project Management", icon: "📋" },
-  { value: "legal", label: "Legal Services", icon: "⚖️" },
-  { value: "finance", label: "Finance & Accounting", icon: "💰" },
-  { value: "healthcare", label: "Healthcare", icon: "🏥" },
-  { value: "education", label: "Education & Training", icon: "📚" },
-  { value: "construction", label: "Construction", icon: "🏗️" },
-  { value: "real-estate", label: "Real Estate", icon: "🏠" },
-  { value: "retail", label: "Retail & E-commerce", icon: "🛒" },
-  { value: "manufacturing", label: "Manufacturing", icon: "🏭" },
-  { value: "photography", label: "Photography & Video", icon: "📸" },
-  { value: "writing", label: "Writing & Copywriting", icon: "📝" },
-  { value: "other", label: "Other", icon: "🔧" },
-];
-
 export default function GeneratorForm({
-  onGenerate = async () => {},
+  onGenerate = async () => { },
   isLoading = false,
   disabled = false,
   onSuccess,
+  onUpgrade,
 }: GeneratorFormProps) {
   const [description, setDescription] = useState("");
   const [industry, setIndustry] = useState("technology");
   const [charCount, setCharCount] = useState(0);
   const [previousIsLoading, setPreviousIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabKey>("generator");
+
+  const { userProfile } = useUserProfile();
+
+  // Check if user has hit their quota
+  const hasHitQuota = !isUserPremium(userProfile?.subscription_status) &&
+    (userProfile?.free_generations_used || 0) >= SUBSCRIPTION_LIMITS.FREE_MONTHLY_LIMIT;
 
   // Clear form when generation is successful
   useEffect(() => {
@@ -77,6 +65,14 @@ export default function GeneratorForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length === 0) return;
+
+    // Check quota before generating
+    if (hasHitQuota) {
+      setActiveTab("upgrade")
+      onUpgrade?.();
+      return;
+    }
+
     await onGenerate(description, industry);
   };
 
@@ -84,7 +80,7 @@ export default function GeneratorForm({
     <Card className="group relative overflow-hidden bg-card/30 backdrop-blur-xl border border-border/50 hover:border-primary/30 transition-all duration-500 shadow-lg hover:shadow-xl">
       {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-      
+
       <CardContent className="relative p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
@@ -96,6 +92,25 @@ export default function GeneratorForm({
           </div>
         </div>
 
+        {/* Quota Warning */}
+        {hasHitQuota && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/20 rounded-xl">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-yellow-500/20">
+                <Crown className="h-4 w-4 text-yellow-600" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-yellow-800 dark:text-yellow-200">
+                  Monthly Limit Reached
+                </h4>
+                <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                  You've used all {SUBSCRIPTION_LIMITS.FREE_MONTHLY_LIMIT} free generations this month. Upgrade to Premium for unlimited access!
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-3">
             <div className="relative">
@@ -104,17 +119,17 @@ export default function GeneratorForm({
                 className="min-h-[140px] resize-none bg-background/50 backdrop-blur-sm border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-300 text-base leading-relaxed"
                 value={description}
                 onChange={handleDescriptionChange}
-                disabled={isLoading || disabled}
+                disabled={isLoading || disabled || hasHitQuota}
               />
               <div className="absolute bottom-3 right-3 text-xs text-muted-foreground">
                 {charCount}/500
               </div>
             </div>
-            
+
             <div className="bg-muted/30 rounded-lg p-4 border border-border/30">
               <div className="text-xs font-medium text-muted-foreground mb-2">💡 Example:</div>
               <div className="text-sm text-muted-foreground italic leading-relaxed">
-                "Fixed a critical bug in the user login system that was causing authentication failures, 
+                "Fixed a critical bug in the user login system that was causing authentication failures,
                 then implemented a new user profile feature with avatar uploads and preference settings"
               </div>
             </div>
@@ -129,18 +144,18 @@ export default function GeneratorForm({
               <Select
                 value={industry}
                 onValueChange={setIndustry}
-                disabled={isLoading || disabled}
+                disabled={isLoading || disabled || hasHitQuota}
               >
-                <SelectTrigger 
-                  id="industry" 
+                <SelectTrigger
+                  id="industry"
                   className="bg-background/50 backdrop-blur-sm border-border/50 focus:border-primary/50 h-12 text-base"
                 >
                   <SelectValue placeholder="Select your industry" />
                 </SelectTrigger>
                 <SelectContent className="bg-background/95 backdrop-blur-xl border border-border/50">
                   {industries.map((ind) => (
-                    <SelectItem 
-                      key={ind.value} 
+                    <SelectItem
+                      key={ind.value}
                       value={ind.value}
                       className="hover:bg-primary/10 focus:bg-primary/10 cursor-pointer"
                     >
@@ -157,13 +172,21 @@ export default function GeneratorForm({
             <Button
               type="submit"
               size="lg"
-              className="group relative h-12 px-8 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
-              disabled={isLoading || disabled || description.trim().length === 0}
+              className={`group relative h-12 px-8 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 ${hasHitQuota
+                  ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
+                  : 'bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground'
+                }`}
+              disabled={isLoading || disabled || (!hasHitQuota && description.trim().length === 0)}
             >
               {isLoading ? (
                 <div className="flex items-center">
                   <Loader2 className="mr-3 h-5 w-5 animate-spin" />
                   <span>Generating Magic...</span>
+                </div>
+              ) : hasHitQuota ? (
+                <div className="flex items-center">
+                  <Crown className="mr-3 h-5 w-5 group-hover:animate-pulse" />
+                  <span>Upgrade to Premium</span>
                 </div>
               ) : (
                 <div className="flex items-center">
@@ -171,8 +194,8 @@ export default function GeneratorForm({
                   <span>Generate Professional Description</span>
                 </div>
               )}
-              
-              {!isLoading && (
+
+              {!isLoading && !hasHitQuota && (
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               )}
             </Button>
