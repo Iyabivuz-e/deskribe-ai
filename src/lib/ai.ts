@@ -1,44 +1,51 @@
 import { Ollama } from "@langchain/ollama";
 
 export async function generateInvoiceWithOllama(input: string, industry?: string): Promise<string> {
-    const prompt = `You are a professional billing specialist. Transform the work description into a clear, professional invoice line item.
+    const prompt = `<SYSTEM>
+You are an expert billing specialist with 15+ years of experience creating professional invoices across multiple industries. Your task is to transform basic work descriptions into compelling, professional invoice line items that clearly communicate value delivered.
+</SYSTEM>
 
-TASK: Convert "${input}" into a professional invoice description for ${industry || 'General'} industry.
+<TASK>
+Transform this work description: "${input}"
+Industry context: ${industry || 'General Business'}
+</TASK>
 
-RULES:
-- Use clear, professional business language
-- Include specific deliverables and outcomes
-- Keep between 15-80 words (concise but detailed)
-- Focus on value delivered, not time spent
-- Use action-oriented language (designed, developed, implemented, etc.)
-- Avoid vague terms like "worked on" or "did some"
+<REQUIREMENTS>
+1. LENGTH: 20-75 words (concise yet comprehensive)
+2. STRUCTURE: [Service Category]: [Detailed deliverables and outcomes achieved]
+3. LANGUAGE: Professional, action-oriented, value-focused
+4. INCLUDE: Specific deliverables, methodologies used, tangible outcomes
+5. AVOID: Vague terms like "worked on," "helped with," "did some"
+6. TONE: Confident and results-driven
+</REQUIREMENTS>
 
-STRUCTURE:
-[Service/Product Name]: [Detailed description including scope, deliverables, and specific outcomes]
+<EXAMPLES>
+Input: "logo design"
+Output: Brand Identity Development: Custom logo conceptualization and creation including primary mark, alternative versions, comprehensive color palette, typography system, and delivery of production-ready files in vector and raster formats with brand usage guidelines
 
-EXAMPLES:
-Input: "Logo design" 
-Output: Brand Identity Design: Conceptualization and creation of custom logo including color variations, typography selection, and delivery of scalable vector files in multiple formats (AI, EPS, PNG, SVG)
+Input: "website maintenance"  
+Output: Website Optimization & Maintenance: Performance diagnostics, security vulnerability patches, plugin updates, database optimization, mobile responsiveness enhancements, and comprehensive site health audit with detailed improvement recommendations
 
-Input: "Website fixes"
-Output: Website Maintenance & Optimization: Diagnosed and resolved critical bugs, implemented security patches, and enhanced site performance including page load optimization and mobile responsiveness improvements
+Input: "social media posts"
+Output: Strategic Social Media Content Creation: Research-driven content development, engaging visual design, platform-optimized copy, hashtag strategy implementation, and scheduled posting across multiple channels with performance tracking setup
+</EXAMPLES>
 
-Input: "SEO work"
-Output: Search Engine Optimization Services: Comprehensive keyword research, on-page optimization, meta tag implementation, and technical SEO audit with actionable recommendations to improve search rankings
+<INDUSTRY_CONTEXT>
+${getIndustryContext(industry)}
+</INDUSTRY_CONTEXT>
 
-Input: "Content writing"
-Output: Professional Content Creation: Research, writing, and editing of engaging web copy including headline optimization, SEO integration, and brand voice consistency across all materials
-
-Generate the professional invoice line item now:`;
+Generate the professional invoice line item now. Respond with ONLY the invoice description, no additional text or formatting.`;
 
     const llm = new Ollama({
-        model: "mistral",
-        temperature: 0.3, // Lower temperature for more consistent, professional output
+        model: "gpt-oss", // or "gpt-oss-120b" for more complex tasks
+        temperature: 0.6, // Lower for consistency
         maxRetries: 3,
-        // Additional options for better performance
-        numPredict: 100, // Limit output length
-        topK: 10,        // More focused responses
-        topP: 0.9,       // Better coherence
+        numPredict: 100,
+        topK: 15,
+        topP: 0.85,
+        // GPT-OSS specific parameters
+        repeatPenalty: 1.1,
+        seed: -1, // For reproducible results if needed
     });
 
     try {
@@ -80,6 +87,22 @@ Generate the professional invoice line item now:`;
         const capitalizedInput = input.charAt(0).toUpperCase() + input.slice(1);
         return `Professional ${capitalizedInput} Services: Comprehensive ${input.toLowerCase()} services delivered according to agreed specifications and industry best practices`;
     }
+}
+
+function getIndustryContext(industry?: string): string {
+    const contexts = {
+        'Design': 'Focus on creative process, design thinking methodology, brand strategy, and visual communication outcomes',
+        'Development': 'Emphasize technical implementation, coding standards, testing procedures, deployment processes, and system architecture',
+        'Marketing': 'Highlight strategic planning, market research, campaign optimization, ROI measurement, and audience targeting',
+        'Consulting': 'Stress analytical approach, strategic recommendations, implementation support, and measurable business impact',
+        'Writing': 'Emphasize research depth, editorial process, SEO optimization, brand voice consistency, and content strategy',
+        'Legal': 'Focus on legal research, document preparation, compliance requirements, and risk mitigation',
+        'Accounting': 'Highlight financial analysis, compliance procedures, reporting accuracy, and business insights',
+        'Photography': 'Emphasize creative direction, technical expertise, post-processing, and final deliverable formats',
+        'Video': 'Focus on production planning, filming techniques, post-production workflow, and final output specifications'
+    };
+    
+    return contexts[industry as keyof typeof contexts] || 'Focus on professional methodology, quality deliverables, and measurable client value';
 }
 
 // Alternative function with industry-specific templates for even better results
