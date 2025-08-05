@@ -25,7 +25,9 @@ export async function getCurrentUserProfile() {
 
     // If user doesn't exist in database, create them automatically
     if (!user) {
-      console.log(`Creating new user profile for Clerk user: ${userId}`);
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`Creating new user profile for Clerk user: ${userId}`);
+      }
 
       // Get user details from Clerk
       const clerkUser = await currentUser();
@@ -45,7 +47,9 @@ export async function getCurrentUserProfile() {
         }
       });
 
-      console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`✅ Created user profile for ${clerkUser.emailAddresses[0]?.emailAddress}`);
+      }
     }
 
     return user;

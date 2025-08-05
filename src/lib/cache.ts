@@ -249,23 +249,29 @@ export const dbOptimizations = {
 // Performance monitoring
 export const performanceMonitor = {
   async trackCacheHit(key: string) {
-    if (process.env.NODE_ENV === 'production') {
-      // Track cache hit rates for monitoring
+    if (process.env.NODE_ENV === 'development') {
       console.log(`Cache hit: ${key}`);
     }
+    // In production, send to monitoring service
+    // Example: analytics.track('cache_hit', { key });
   },
 
   async trackCacheMiss(key: string) {
-    if (process.env.NODE_ENV === 'production') {
-      // Track cache miss rates for monitoring
+    if (process.env.NODE_ENV === 'development') {
       console.log(`Cache miss: ${key}`);
     }
+    // In production, send to monitoring service
+    // Example: analytics.track('cache_miss', { key });
   },
 
   async trackQueryTime(operation: string, startTime: number) {
     const duration = Date.now() - startTime;
-    if (process.env.NODE_ENV === 'production' && duration > 1000) {
-      console.warn(`Slow query detected: ${operation} took ${duration}ms`);
+    if (duration > 1000) {
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(`Slow query detected: ${operation} took ${duration}ms`);
+      }
+      // In production, send to monitoring service
+      // Example: analytics.track('slow_query', { operation, duration });
     }
   },
 };

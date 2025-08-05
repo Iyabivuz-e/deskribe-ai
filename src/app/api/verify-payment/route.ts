@@ -49,7 +49,9 @@ export async function POST(request: NextRequest) {
       session = await stripe.checkout.sessions.retrieve(sessionId, {
         expand: ['subscription', 'payment_intent'],
       });
-      console.log(`Retrieved Stripe session ${sessionId} with status: ${session.payment_status}`);
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`Retrieved Stripe session ${sessionId} with status: ${session.payment_status}`);
+      }
     } catch (stripeError: any) {
       console.error('Error retrieving Stripe session:', stripeError);
       return NextResponse.json(
@@ -145,7 +147,9 @@ export async function POST(request: NextRequest) {
       planName = interval === 'year' ? 'Premium Annual' : 'Premium Monthly';
     }
 
-    console.log(`✅ Payment verified for user ${userProfile.clerk_user_id}: ${sessionId}`);
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`✅ Payment verified for user ${userProfile.clerk_user_id}: ${sessionId}`);
+    }
 
     return NextResponse.json({
       success: true,

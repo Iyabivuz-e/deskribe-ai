@@ -12,6 +12,7 @@ import GlobalNavbar from "@/components/GlobalNavbar";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import HowItWorks from "@/components/HowItWorks";
 import Footer from "@/components/Footer";
+import { Zap } from "lucide-react";
 // import { useUserProfile } from "@/hooks/useUserProfile";
 
 export const dynamic = 'force-dynamic'
@@ -84,12 +85,17 @@ export default function Home() {
             {user ? "" : (
               <div className="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
                 <Button
+                  asChild
                   size="lg"
                   className="group relative px-8 py-4 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                  onClick={() => setIsDemoOpen(true)}
                 >
-                  <span className="relative z-10">Try Demo</span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <Link href="/demo">
+                    <span className="relative z-10 flex items-center gap-2">
+                      <Zap className="h-4 w-4" />
+                      Try Free Demo
+                    </span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/50 to-primary/30 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  </Link>
                 </Button>
 
                 <Button

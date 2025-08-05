@@ -89,9 +89,13 @@ export const useGenerate = () => {
       // ✅ CRITICAL: Refetch user profile to update usage statistics
       try {
         await refetchUserProfile();
-        console.log('✅ User profile refetched after generation');
+        if (process.env.NODE_ENV === 'development') {
+          console.log('✅ User profile refetched after generation');
+        }
       } catch (refetchError) {
-        console.warn('⚠️ Failed to refetch user profile:', refetchError);
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('⚠️ Failed to refetch user profile:', refetchError);
+        }
         // Don't show error to user as generation was successful
       }
 

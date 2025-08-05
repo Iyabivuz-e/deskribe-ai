@@ -155,27 +155,6 @@ export default function SignInPage() {
               </Link>
             </div>
           </div>
-
-          {/* Features Preview
-          <div className="mt-12 text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary mb-4">
-              ✨ Powered by GPT-4
-            </div>
-            <div className="grid grid-cols-3 gap-6 text-sm">
-              <div className="text-center">
-                <div className="text-lg font-bold text-primary">50K+</div>
-                <div className="text-muted-foreground">Invoices Generated</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg font-bold text-primary">98%</div>
-                <div className="text-muted-foreground">Accuracy Rate</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg font-bold text-primary">5min</div>
-                <div className="text-muted-foreground">Time Saved</div>
-              </div>
-            </div>
-          </div> */}
         </div>
       </div>
     </>

@@ -57,7 +57,9 @@ export async function POST(req: NextRequest) {
 
   // Handle the webhook
   const eventType = evt.type;
-  console.log(`Clerk webhook received: ${eventType}`);
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`Clerk webhook received: ${eventType}`);
+  }
 
   if (eventType === 'user.created') {
     try {

@@ -214,7 +214,9 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    console.log(`✅ Checkout session created for user ${userProfile.clerk_user_id}: ${session.id}`);
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`✅ Checkout session created for user ${userProfile.clerk_user_id}: ${session.id}`);
+    }
 
     return NextResponse.json({ 
       sessionId: session.id,

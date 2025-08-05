@@ -2,6 +2,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
+  // Only allow in development environment
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { error: 'Endpoint not available in production' },
+      { status: 404 }
+    );
+  }
+
   try {
     // Import prisma
     const { default: prisma } = await import("@/lib/prisma");

@@ -167,12 +167,14 @@ npm run build
 
 ### **1. Functionality Tests**
 - [ ] Homepage loads correctly
-- [ ] User registration works
-- [ ] User login works
-- [ ] AI generation works
-- [ ] Payment flow works
+- [ ] User registration works and redirects to dashboard
+- [ ] User login works and redirects to dashboard
+- [ ] Demo page works without authentication
+- [ ] AI generation works for authenticated users
+- [ ] Payment flow works end-to-end
 - [ ] Email notifications work
 - [ ] Error pages display correctly
+- [ ] Health check endpoint responds correctly (`/api/health`)
 
 ### **2. Performance Tests**
 ```bash

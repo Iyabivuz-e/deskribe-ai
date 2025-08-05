@@ -138,7 +138,8 @@ export default function SignUpPage() {
                   }}
                   routing="path"
                   path="/sign-up"
-                  afterSignInUrl="/"
+                  afterSignUpUrl="/dashboard"
+                  afterSignInUrl="/dashboard"
                   signInUrl="/sign-in"
                 />
               </div>

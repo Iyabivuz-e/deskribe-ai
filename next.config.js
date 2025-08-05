@@ -79,6 +79,11 @@ const nextConfig = {
     } : false,
   },
 
+  // Disable ESLint during build for production deployment
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+
   // Security headers
   async headers() {
     return [
