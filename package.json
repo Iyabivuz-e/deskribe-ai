@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^6.25.5",
+    "@huggingface/inference": "^4.6.1",
     "@langchain/core": "^0.3.66",
     "@langchain/ollama": "^0.2.3",
     "@prisma/client": "^6.12.0",
