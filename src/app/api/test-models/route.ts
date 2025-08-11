@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OpenAI } from "openai";
 
-const client = new OpenAI({
-    baseURL: "https://router.huggingface.co/v1",
-    apiKey: process.env.HUGGINGFACE_API_KEY,
-});
+// Lazy client initialization
+let client: OpenAI | null = null;
+function getClient() {
+    if (!client && process.env.HUGGINGFACE_API_KEY) {
+        client = new OpenAI({
+            baseURL: "https://router.huggingface.co/v1",
+            apiKey: process.env.HUGGINGFACE_API_KEY,
+        });
+    }
+    return client;
+}
 
 const TEST_MODELS = [
     "openai/gpt-oss-120b",
@@ -20,8 +27,17 @@ const TEST_MODELS = [
 async function testModel(modelName: string): Promise<{ model: string; available: boolean; error?: string; response?: string }> {
     try {
         console.log(`Testing model: ${modelName}`);
-        
-        const response = await client.chat.completions.create({
+
+        const openaiClient = getClient();
+        if (!openaiClient) {
+            return {
+                model: modelName,
+                available: false,
+                error: 'OpenAI client not available - missing API key'
+            };
+        }
+
+        const response = await openaiClient.chat.completions.create({
             model: modelName,
             messages: [
                 {
@@ -55,7 +71,9 @@ export async function GET(request: NextRequest) {
         console.log('=== TESTING AVAILABLE MODELS ===');
         console.log('API Key exists:', !!process.env.HUGGINGFACE_API_KEY);
         console.log('API Key length:', process.env.HUGGINGFACE_API_KEY?.length || 0);
-        console.log('Base URL:', client.baseURL);
+
+        const openaiClient = getClient();
+        console.log('Base URL:', openaiClient?.baseURL || 'N/A');
 
         const results = [];
         

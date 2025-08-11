@@ -336,13 +336,26 @@
 import { InferenceClient } from "@huggingface/inference";
 import { OpenAI } from "openai"
 
-// Initialize Hugging Face client
-const hf = new InferenceClient(process.env.HUGGINGFACE_API_KEY);
+// Initialize Hugging Face client lazily
+let hf: InferenceClient | null = null;
+function getHfClient() {
+    if (!hf && process.env.HUGGINGFACE_API_KEY) {
+        hf = new InferenceClient(process.env.HUGGINGFACE_API_KEY);
+    }
+    return hf;
+}
 
-const client = new OpenAI({
-    baseURL: "https://router.huggingface.co/v1",
-    apiKey: process.env.HUGGINGFACE_API_KEY,
-})
+// Initialize OpenAI client lazily
+let client: OpenAI | null = null;
+function getOpenAIClient() {
+    if (!client && process.env.HUGGINGFACE_API_KEY) {
+        client = new OpenAI({
+            baseURL: "https://router.huggingface.co/v1",
+            apiKey: process.env.HUGGINGFACE_API_KEY,
+        });
+    }
+    return client;
+}
 
 // Technical level configurations
 export type TechnicalLevel = 'CLIENT_FRIENDLY' | 'BALANCED' | 'TECHNICAL';
@@ -444,7 +457,13 @@ async function tryModelGeneration(prompt: string, modelName: string): Promise<st
     try {
         console.log(`🤖 Attempting model: ${modelName}`);
 
-        const response = await client.chat.completions.create({
+        const openaiClient = getOpenAIClient();
+        if (!openaiClient) {
+            console.log('❌ OpenAI client not available - missing API key');
+            return null;
+        }
+
+        const response = await openaiClient.chat.completions.create({
             model: modelName,
             messages: [
                 {
@@ -479,7 +498,7 @@ async function tryModelGeneration(prompt: string, modelName: string): Promise<st
             const extractedInput = inputMatch ? inputMatch[1] : 'professional services';
 
             // Try with a simpler, more direct prompt
-            const retryResponse = await client.chat.completions.create({
+            const retryResponse = await openaiClient.chat.completions.create({
                 model: modelName,
                 messages: [
                     {
@@ -523,8 +542,23 @@ export async function generateInvoiceWithOllama(
     console.log('=== API CALL DEBUG ===');
     console.log('API Key exists:', !!process.env.HUGGINGFACE_API_KEY);
     console.log('API Key length:', process.env.HUGGINGFACE_API_KEY?.length || 0);
-    console.log('Base URL:', client.baseURL);
+
+    const openaiClient = getOpenAIClient();
+    console.log('Base URL:', openaiClient?.baseURL || 'N/A');
     console.log('Selected technical level:', selectedLevel);
+
+    // Check if AI is available
+    if (!process.env.HUGGINGFACE_API_KEY) {
+        console.log('⚠️ HUGGINGFACE_API_KEY not available, using template fallback');
+        const fallbackResult = generateTemplateResponse(input, industry, selectedLevel);
+        const reasoning = `Used ${selectedLevel.toLowerCase()} template fallback due to missing API key`;
+
+        return {
+            result: fallbackResult,
+            technicalLevel: selectedLevel,
+            reasoning
+        };
+    }
 
     // Try models in priority order
     for (const modelName of AVAILABLE_MODELS) {

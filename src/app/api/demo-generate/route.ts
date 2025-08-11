@@ -122,7 +122,17 @@ export async function POST(request: NextRequest) {
 
     // Generate the description with demo context
     const demoPrompt = `${sanitizedInput}\n\n[DEMO MODE: Generate a professional but concise invoice description]`;
-    const description = await generateInvoiceWithOllama(demoPrompt);
+
+    let description: string;
+    try {
+      const aiResult = await generateInvoiceWithOllama(demoPrompt);
+      description = aiResult.result;
+    } catch (error) {
+      // Fallback for when AI is not available
+      console.log('AI generation failed, using demo fallback:', error);
+      const capitalizedInput = sanitizedInput.charAt(0).toUpperCase() + sanitizedInput.slice(1);
+      description = `Professional ${capitalizedInput} Services: Comprehensive implementation including planning, execution, and delivery of high-quality results tailored to client specifications and industry standards`;
+    }
 
     // Add demo watermark to output
     const demoOutput = `${description}\n\n---\n✨ Generated with Deskribe AI Demo\n💡 Sign up for unlimited generations and premium features!`;
