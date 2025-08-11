@@ -42,6 +42,18 @@ const createMemoryRedis = () => ({
   async eval() {
     // Mock implementation for eval - not used in our simple fallback
     return null;
+  },
+  async zincrby() {
+    // Mock implementation for zincrby - used by analytics
+    return null;
+  },
+  async zadd() {
+    // Mock implementation for zadd - used by analytics
+    return null;
+  },
+  async zrange() {
+    // Mock implementation for zrange - used by analytics
+    return [];
   }
 });
 
@@ -51,7 +63,7 @@ export const rateLimiters = {
   generate: new Ratelimit({
     redis: redis || createMemoryRedis() as any,
     limiter: Ratelimit.slidingWindow(10, '1 m'),
-    analytics: true,
+    analytics: !!redis, // Only enable analytics when Redis is available
     prefix: 'ratelimit:generate',
   }),
 
@@ -59,7 +71,7 @@ export const rateLimiters = {
   payment: new Ratelimit({
     redis: redis || createMemoryRedis() as any,
     limiter: Ratelimit.slidingWindow(5, '1 m'),
-    analytics: true,
+    analytics: !!redis, // Only enable analytics when Redis is available
     prefix: 'ratelimit:payment',
   }),
 
@@ -67,7 +79,7 @@ export const rateLimiters = {
   auth: new Ratelimit({
     redis: redis || createMemoryRedis() as any,
     limiter: Ratelimit.slidingWindow(10, '1 m'),
-    analytics: true,
+    analytics: !!redis, // Only enable analytics when Redis is available
     prefix: 'ratelimit:auth',
   }),
 
@@ -75,7 +87,7 @@ export const rateLimiters = {
   api: new Ratelimit({
     redis: redis || createMemoryRedis() as any,
     limiter: Ratelimit.slidingWindow(30, '1 m'),
-    analytics: true,
+    analytics: !!redis, // Only enable analytics when Redis is available
     prefix: 'ratelimit:api',
   }),
 };
@@ -130,7 +142,7 @@ export function getPremiumRateLimit(isFreeTier: boolean) {
   return new Ratelimit({
     redis: redis || createMemoryRedis() as any,
     limiter: Ratelimit.slidingWindow(100, '1 m'), // 100 requests per minute
-    analytics: true,
+    analytics: !!redis, // Only enable analytics when Redis is available
     prefix: 'ratelimit:generate:premium',
   });
 }

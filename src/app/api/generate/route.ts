@@ -100,7 +100,8 @@ export async function POST(request: NextRequest) {
         }
 
         // Generate the description with sanitized input
-        const description = await generateInvoiceWithOllama(sanitizedInput, industry);
+        const aiResult = await generateInvoiceWithOllama(sanitizedInput, industry);
+        const description = aiResult.result;
 
         // Use transaction to ensure data consistency
         const result = await prisma.$transaction(async (tx) => {
