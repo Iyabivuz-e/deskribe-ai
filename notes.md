@@ -1,3 +1,2 @@
-- AI not working in production
 - Production keys not set
 - Different colors - have to fix it

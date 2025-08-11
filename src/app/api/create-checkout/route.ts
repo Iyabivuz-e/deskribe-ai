@@ -107,6 +107,25 @@ import { getOrCreateStripeCustomer } from '@/lib/stripe-utils';
 import { STRIPE_PRICE_IDS } from '@/lib/plans';
 import { rateLimit, rateLimiters } from '@/lib/rate-limit';
 
+// Helper function to get the correct base URL for redirects
+function getBaseUrl(request: NextRequest): string {
+  // In production, use the environment variable
+  if (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_URL) {
+    return process.env.NEXT_PUBLIC_URL;
+  }
+
+  // In development, use the request headers to get the correct URL
+  const host = request.headers.get('host');
+  const protocol = request.headers.get('x-forwarded-proto') || 'http';
+
+  if (host) {
+    return `${protocol}://${host}`;
+  }
+
+  // Fallback to environment variable or localhost
+  return process.env.NEXT_PUBLIC_URL || 'http://localhost:3000';
+}
+
 export async function POST(request: NextRequest) {
   try {
     // Use getAuth from request instead of getCurrentUserProfile to avoid server-only issues
@@ -176,8 +195,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get or create Stripe customer
-    const customerId = await getOrCreateStripeCustomer(userProfile);
+    // Get user's actual email from Clerk (not the temp email from database)
+    const { clerkClient } = await import("@clerk/nextjs/server");
+    const client = await clerkClient();
+    const clerkUser = await client.users.getUser(userId);
+
+    // Get the primary email address or first verified email
+    const actualEmail = clerkUser.primaryEmailAddress?.emailAddress ||
+                       clerkUser.emailAddresses.find(email => email.verification?.status === 'verified')?.emailAddress ||
+                       clerkUser.emailAddresses[0]?.emailAddress ||
+                       userProfile.email; // fallback to database email
+
+    // Get user's full name from Clerk
+    const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim();
+
+    // Create enhanced user profile object with real email
+    const enhancedUserProfile = {
+      ...userProfile,
+      email: actualEmail,
+      full_name: fullName
+    };
+
+    // Get or create Stripe customer with real email
+    const customerId = await getOrCreateStripeCustomer(enhancedUserProfile);
 
     // Create checkout session with comprehensive metadata
     const session = await stripe.checkout.sessions.create({
@@ -189,8 +229,8 @@ export async function POST(request: NextRequest) {
         },
       ],
       mode: 'subscription',
-      success_url: `${process.env.NEXT_PUBLIC_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_URL}/payment/failed?cancelled=true&reason=Payment cancelled by user`,
+      success_url: `${getBaseUrl(request)}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${getBaseUrl(request)}/payment/failed?cancelled=true&reason=Payment cancelled by user`,
       allow_promotion_codes: true,
       billing_address_collection: 'required',
       customer_update: {
@@ -203,13 +243,15 @@ export async function POST(request: NextRequest) {
         clerk_user_id: userProfile.clerk_user_id,
         user_profile_id: userProfile.id,
         billing_cycle: billingCycle,
-        user_email: userProfile.email, // Backup identifier
+        user_email: actualEmail, // Real email from Clerk
+        user_name: fullName, // Real name from Clerk
       },
       subscription_data: {
         metadata: {
           clerk_user_id: userProfile.clerk_user_id,
           user_profile_id: userProfile.id,
-          user_email: userProfile.email, // Backup identifier
+          user_email: actualEmail, // Real email from Clerk
+          user_name: fullName, // Real name from Clerk
         },
       },
     });

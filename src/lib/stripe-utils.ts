@@ -126,12 +126,28 @@ export async function getOrCreateStripeCustomer(
   userProfile: any
 ): Promise<string> {
   const prisma = new PrismaClient();
-  
+
   try {
     if (userProfile.stripe_customer_id) {
-      // Verify customer exists in Stripe
+      // Verify customer exists in Stripe and update email if needed
       try {
-        await stripe.customers.retrieve(userProfile.stripe_customer_id);
+        const existingCustomer = await stripe.customers.retrieve(userProfile.stripe_customer_id);
+
+        // Check if we need to update the customer's email (in case it was a temp email before)
+        if (existingCustomer && typeof existingCustomer === 'object' && 'email' in existingCustomer) {
+          const currentEmail = existingCustomer.email;
+          const newEmail = userProfile.email;
+
+          // Update if the email is different and the new email is not a temp email
+          if (currentEmail !== newEmail && !newEmail.includes('@temp.local')) {
+            console.log(`Updating Stripe customer email from ${currentEmail} to ${newEmail}`);
+            await stripe.customers.update(userProfile.stripe_customer_id, {
+              email: newEmail,
+              name: existingCustomer.name || undefined, // Keep existing name
+            });
+          }
+        }
+
         return userProfile.stripe_customer_id;
       } catch (error: any) {
         if (error.type === 'StripeInvalidRequestError' && error.code === 'resource_missing') {
@@ -147,11 +163,16 @@ export async function getOrCreateStripeCustomer(
       }
     }
 
+    // Validate email before creating customer
+    if (userProfile.email.includes('@temp.local')) {
+      throw new Error('Cannot create Stripe customer with temporary email. Please ensure user has a verified email address.');
+    }
+
     // Create new customer (either no existing ID or invalid ID was cleared)
     const customer = await createStripeCustomer(
       userProfile.email,
       userProfile.clerk_user_id,
-      userProfile.full_name
+      userProfile.full_name || undefined // This comes from the enhanced profile in checkout
     );
 
     // Update database with new customer ID
@@ -251,6 +272,73 @@ export async function getUserSubscriptionStatus(
   } catch (error) {
     console.error('Error getting user subscription status:', error);
     return { status: 'free', isActive: false };
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+// Utility function to update user email from Clerk (fixes temp email issue)
+export async function updateUserEmailFromClerk(clerkUserId: string): Promise<boolean> {
+  const prisma = new PrismaClient();
+
+  try {
+    const { clerkClient } = await import("@clerk/nextjs/server");
+    const client = await clerkClient();
+    const clerkUser = await client.users.getUser(clerkUserId);
+
+    // Get the real email from Clerk
+    const actualEmail = clerkUser.primaryEmailAddress?.emailAddress ||
+                       clerkUser.emailAddresses.find(email => email.verification?.status === 'verified')?.emailAddress ||
+                       clerkUser.emailAddresses[0]?.emailAddress;
+
+    const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim();
+
+    if (!actualEmail || actualEmail.includes('@temp.local')) {
+      console.warn(`No valid email found for user ${clerkUserId}`);
+      return false;
+    }
+
+    // Update user profile with real email
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { clerk_user_id: clerkUserId }
+    });
+
+    if (!userProfile) {
+      console.warn(`User profile not found for ${clerkUserId}`);
+      return false;
+    }
+
+    // Update database if email is different
+    if (userProfile.email !== actualEmail) {
+      await prisma.userProfile.update({
+        where: { id: userProfile.id },
+        data: {
+          email: actualEmail
+          // Note: full_name field doesn't exist in schema, name is handled in Stripe only
+        }
+      });
+
+      // Also update Stripe customer if exists
+      if (userProfile.stripe_customer_id) {
+        try {
+          await stripe.customers.update(userProfile.stripe_customer_id, {
+            email: actualEmail,
+            name: fullName || undefined,
+          });
+          console.log(`✅ Updated Stripe customer ${userProfile.stripe_customer_id} email to ${actualEmail}`);
+        } catch (error) {
+          console.error('Error updating Stripe customer email:', error);
+        }
+      }
+
+      console.log(`✅ Updated user ${clerkUserId} email from ${userProfile.email} to ${actualEmail}`);
+      return true;
+    }
+
+    return false;
+  } catch (error) {
+    console.error('Error updating user email from Clerk:', error);
+    return false;
   } finally {
     await prisma.$disconnect();
   }

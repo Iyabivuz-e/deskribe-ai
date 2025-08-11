@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 
-export default function PaymentFailedPage() {
+function PaymentFailedContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [reason, setReason] = useState<string>('');
@@ -22,7 +22,7 @@ export default function PaymentFailedPage() {
   useEffect(() => {
     const errorReason = searchParams.get('reason') || 'Unknown error';
     const cancelled = searchParams.get('cancelled');
-    
+
     if (cancelled === 'true') {
       setReason('Payment was cancelled by user');
     } else {
@@ -48,26 +48,26 @@ export default function PaymentFailedPage() {
       return {
         title: 'Payment Cancelled',
         message: 'You cancelled the payment process. No charges were made to your account.',
-        icon: <AlertCircle className="h-16 w-16 text-yellow-500" />,
-        color: 'yellow'
+        icon: <AlertCircle className="h-16 w-16 text-primary" />,
+        type: 'cancelled'
       };
     }
-    
+
     return {
       title: 'Payment Failed',
       message: 'We were unable to process your payment. Please try again or contact support.',
-      icon: <XCircle className="h-16 w-16 text-red-500" />,
-      color: 'red'
+      icon: <XCircle className="h-16 w-16 text-destructive" />,
+      type: 'failed'
     };
   };
 
   const errorInfo = getErrorMessage(reason);
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br from-${errorInfo.color}-50 via-background to-${errorInfo.color}-50 flex items-center justify-center p-4`}>
-      <Card className={`w-full max-w-lg border-${errorInfo.color}-200`}>
+    <div className={`min-h-screen bg-gradient-to-br ${errorInfo.type === 'cancelled' ? 'from-primary/5 via-background to-primary/10' : 'from-destructive/5 via-background to-destructive/10'} flex items-center justify-center p-4`}>
+      <Card className={`w-full max-w-lg ${errorInfo.type === 'cancelled' ? 'border-primary/20' : 'border-destructive/20'}`}>
         <CardHeader>
-          <CardTitle className={`text-center text-${errorInfo.color}-600`}>
+          <CardTitle className={`text-center ${errorInfo.type === 'cancelled' ? 'text-primary' : 'text-destructive'}`}>
             {errorInfo.title}
           </CardTitle>
         </CardHeader>
@@ -85,9 +85,9 @@ export default function PaymentFailedPage() {
             )}
           </div>
 
-          <div className={`bg-${errorInfo.color}-50 p-4 rounded-lg border border-${errorInfo.color}-200`}>
-            <h3 className={`font-semibold text-${errorInfo.color}-800 mb-2`}>What you can do:</h3>
-            <ul className={`text-sm text-${errorInfo.color}-700 space-y-1 text-left`}>
+          <div className={`${errorInfo.type === 'cancelled' ? 'bg-primary/10 border-primary/20' : 'bg-destructive/10 border-destructive/20'} p-4 rounded-lg border`}>
+            <h3 className={`font-semibold ${errorInfo.type === 'cancelled' ? 'text-primary' : 'text-destructive'} mb-2`}>What you can do:</h3>
+            <ul className={`text-sm ${errorInfo.type === 'cancelled' ? 'text-primary/80' : 'text-destructive/80'} space-y-1 text-left`}>
               <li className="flex items-center gap-2">
                 <RefreshCw className="h-4 w-4" />
                 Try the payment again with a different card
@@ -125,12 +125,12 @@ export default function PaymentFailedPage() {
             </div>
           </div>
 
-          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-            <h3 className="font-semibold text-blue-800 mb-2">Still want Premium?</h3>
-            <p className="text-sm text-blue-700 mb-3">
+          <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
+            <h3 className="font-semibold text-primary mb-2">Still want Premium?</h3>
+            <p className="text-sm text-primary/80 mb-3">
               You can continue using Deskribe AI with our free plan, or try upgrading again when you're ready.
             </p>
-            <div className="text-sm text-blue-700 space-y-1">
+            <div className="text-sm text-primary/80 space-y-1">
               <p><strong>Free Plan includes:</strong></p>
               <ul className="list-disc list-inside space-y-1">
                 <li>5 AI generations per month</li>
@@ -147,5 +147,22 @@ export default function PaymentFailedPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function PaymentFailedPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-primary/10 flex items-center justify-center p-4">
+        <Card className="w-full max-w-lg border-primary/20">
+          <CardContent className="text-center p-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading...</p>
+          </CardContent>
+        </Card>
+      </div>
+    }>
+      <PaymentFailedContent />
+    </Suspense>
   );
 }

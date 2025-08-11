@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { useRouter } from 'next/navigation';
+import { useUser } from '@clerk/nextjs';
 import ROICalculator from '@/components/ROICalculator';
 import GlobalNavbar from '@/components/GlobalNavbar';
 import Footer from '@/components/Footer';
@@ -44,6 +45,7 @@ interface PricingCardProps {
   billingCycle: BillingCycle;
   isPopular: boolean;
   isLoading: boolean;
+  loadingPlan: string | null;
   onSelect: (planName: string) => void;
 }
 
@@ -56,9 +58,9 @@ interface FAQItemProps {
 
 const FeatureItem: React.FC<FeatureItemProps> = ({ icon: Icon, text, included = true }) => (
   <div className="flex items-center gap-3 group">
-    <div className={`p-1 rounded-lg ${included ? 'bg-green-500/20' : 'bg-muted/30'}`}>
+    <div className={`p-1 rounded-lg ${included ? 'bg-primary/20' : 'bg-muted/30'}`}>
       {included ? (
-        <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+        <Check className="h-4 w-4 text-primary" />
       ) : (
         <div className="h-4 w-4 rounded-full bg-muted-foreground/30" />
       )}
@@ -72,7 +74,10 @@ const FeatureItem: React.FC<FeatureItemProps> = ({ icon: Icon, text, included = 
   </div>
 );
 
-const PricingCard: React.FC<PricingCardProps> = ({ plan, billingCycle, isPopular, isLoading, onSelect }) => (
+const PricingCard: React.FC<PricingCardProps> = ({ plan, billingCycle, isPopular, isLoading, loadingPlan, onSelect }) => {
+  const isThisCardLoading = isLoading && loadingPlan === plan.name;
+
+  return (
   <Card className={`w-full max-w-sm flex flex-col justify-between border ${isPopular ? 'border-primary' : ''}`}>
     <CardContent className="p-6 flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -90,15 +95,19 @@ const PricingCard: React.FC<PricingCardProps> = ({ plan, billingCycle, isPopular
         ))}
       </div>
       <Button
-        onClick={() => onSelect(plan.name)}
+        onClick={() => {
+          console.log('Button clicked for plan:', plan.name);
+          onSelect(plan.name);
+        }}
         className="w-full mt-4"
-        disabled={isLoading}
+        disabled={isThisCardLoading}
       >
-        {isLoading ? 'Loading...' : plan.name === 'Free' ? 'Get Started' : 'Upgrade Now'}
+        {isThisCardLoading ? 'Processing...' : plan.name === 'Free' ? 'Get Started Free' : 'Start Premium Trial'}
       </Button>
     </CardContent>
   </Card>
-);
+  );
+};
 
 const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => (
   <div className="p-4 border rounded-md shadow-sm">
@@ -112,8 +121,10 @@ const FAQItem: React.FC<FAQItemProps> = ({ question, answer }) => (
 const PricingPage = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
+  const { isSignedIn, user } = useUser();
 
   useEffect(() => {
     setMounted(true);
@@ -122,14 +133,69 @@ const PricingPage = () => {
   if (!mounted) return null;
 
   const handlePlanSelect = async (planName: string) => {
+    console.log('Plan selected:', planName);
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    if (planName === 'Free') {
-      router.push('/sign-up');
-    } else {
-      alert('Stripe checkout would open here!');
+    setLoadingPlan(planName);
+
+    try {
+      if (planName === 'Free') {
+        router.push('/sign-up');
+        return;
+      }
+
+      // Check if user is signed in
+      if (!isSignedIn) {
+        router.push('/sign-in?redirect_url=' + encodeURIComponent('/pricing'));
+        return;
+      }
+
+      // Get the correct price ID based on billing cycle
+      const priceId = billingCycle === 'monthly'
+        ? process.env.NEXT_PUBLIC_STRIPE_PREMIUM_MONTHLY_PRICE_ID
+        : process.env.NEXT_PUBLIC_STRIPE_PREMIUM_YEARLY_PRICE_ID;
+
+      console.log('Price ID:', priceId, 'Billing cycle:', billingCycle);
+
+      if (!priceId) {
+        throw new Error('Price ID not configured. Please contact support.');
+      }
+
+      // Create checkout session
+      const response = await fetch('/api/create-checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          priceId,
+          billingCycle,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create checkout session');
+      }
+
+      // Redirect to Stripe checkout
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error('No checkout URL received');
+      }
+
+    } catch (error) {
+      console.error('Checkout error:', error);
+
+      // Show user-friendly error message
+      const errorMessage = error instanceof Error ? error.message : 'Something went wrong';
+      alert(`Unable to start checkout: ${errorMessage}\n\nPlease try again or contact support if the issue persists.`);
+
+    } finally {
+      setIsLoading(false);
+      setLoadingPlan(null);
     }
-    setIsLoading(false);
   };
 
   const plans: Record<string, Plan> = {
@@ -242,7 +308,7 @@ const PricingPage = () => {
                   }`}
                 >
                   Yearly
-                  <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
+                  <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full">
                     Save 33%
                   </span>
                 </button>
@@ -259,6 +325,7 @@ const PricingPage = () => {
                   isPopular={!!plan.popular}
                   onSelect={handlePlanSelect}
                   isLoading={isLoading}
+                  loadingPlan={loadingPlan}
                 />
               ))}
             </div>
@@ -266,7 +333,7 @@ const PricingPage = () => {
         </div>
 
         {/* ROI Calculator Section */}
-        <div className="max-w-6xl mx-auto px-4 py-20 bg-gradient-to-r from-green-50/50 to-blue-50/50 dark:from-green-950/10 dark:to-blue-950/10">
+        <div className="max-w-6xl mx-auto px-4 py-20 bg-gradient-to-r from-primary/5 to-primary/10">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Calculate Your Savings</h2>
             <p className="text-xl text-muted-foreground">See exactly how much time and money you'll save</p>
