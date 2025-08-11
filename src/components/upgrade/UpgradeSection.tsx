@@ -21,7 +21,7 @@ export default function UpgradeSection() {
 
     return (
         <>
-            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/30 dark:to-purple-950/30 border-blue-100 dark:border-blue-900/50">
+            <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
                 <CardHeader>
                     <CardTitle>Upgrade to Premium</CardTitle>
                 </CardHeader>
@@ -33,19 +33,19 @@ export default function UpgradeSection() {
                             </h4>
                             <ul className="space-y-1 text-sm">
                                 <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-green-500" />
+                                    <Check className="h-4 w-4 text-primary" />
                                     Unlimited AI generations
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-green-500" />
+                                    <Check className="h-4 w-4 text-primary" />
                                     Advanced customization
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-green-500" />
+                                    <Check className="h-4 w-4 text-primary" />
                                     Generation history
                                 </li>
                                 <li className="flex items-center gap-2">
-                                    <Check className="h-4 w-4 text-green-500" />
+                                    <Check className="h-4 w-4 text-primary" />
                                     Priority support
                                 </li>
                             </ul>
@@ -58,7 +58,7 @@ export default function UpgradeSection() {
                                 </span>
                             </div>
                             <Button
-                                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                                className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground"
                                 onClick={handleUpgrade}
                                 disabled={isUpgrading}
                             >

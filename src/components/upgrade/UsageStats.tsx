@@ -18,9 +18,9 @@ export default function UsageStats() {
     const usagePercent = isPremium ? 0 : Math.min(100, (generationsUsed / monthlyLimit) * 100)
 
     const getUsageColor = () => {
-        if (isPremium) return 'text-green-600 dark:text-green-400'
-        if (usagePercent >= 100) return 'text-red-600 dark:text-red-400'
-        if (usagePercent >= 80) return 'text-orange-600 dark:text-orange-400'
+        if (isPremium) return 'text-primary'
+        if (usagePercent >= 100) return 'text-destructive'
+        if (usagePercent >= 80) return 'text-muted-foreground'
         return 'text-primary'
     }
 
@@ -32,16 +32,16 @@ export default function UsageStats() {
                 <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2">
                         {isPremium ? (
-                            <Crown className="h-5 w-5 text-green-600" />
+                            <Crown className="h-5 w-5 text-primary" />
                         ) : (
                             <Zap className="h-5 w-5 text-primary" />
                         )}
                         Usage Statistics
                     </CardTitle>
-                    <Badge 
-                        className={isPremium 
-                            ? "bg-gradient-to-r from-green-500/10 to-emerald-500/10 text-green-600 border-green-500/20" 
-                            : "bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-blue-600 border-blue-200/20"
+                    <Badge
+                        className={isPremium
+                            ? "bg-gradient-to-r from-primary/10 to-primary/20 text-primary border-primary/20"
+                            : "bg-gradient-to-r from-primary/5 to-primary/10 text-primary border-primary/20"
                         }
                     >
                         {isPremium ? "Premium" : "Free Plan"}

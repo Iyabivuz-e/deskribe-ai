@@ -13,9 +13,9 @@ export default function GuaranteeBadge({
   variant = "default" 
 }: GuaranteeBadgeProps) {
   return (
-    <Badge 
+    <Badge
       variant={variant}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800 ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 ${className}`}
     >
       <Shield className="h-3.5 w-3.5" />
       <span className="font-medium">30-Day Money-Back Guarantee</span>

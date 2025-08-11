@@ -82,9 +82,9 @@ export default function GlobalNavbar() {
               <div className="flex items-center space-x-3">
                 {/* Premium Badge */}
                 {isPremium && (
-                  <div className="flex items-center space-x-1 px-2 py-1 bg-gradient-to-r from-yellow-100 to-orange-100 dark:from-yellow-900/30 dark:to-orange-900/30 rounded-full border border-yellow-200 dark:border-yellow-800">
-                    <Zap className="h-3 w-3 text-yellow-600" />
-                    <span className="text-xs font-medium text-yellow-800 dark:text-yellow-200">Premium</span>
+                  <div className="flex items-center space-x-1 px-2 py-1 bg-gradient-to-r from-primary/10 to-primary/20 rounded-full border border-primary/20">
+                    <Zap className="h-3 w-3 text-primary" />
+                    <span className="text-xs font-medium text-primary">Premium</span>
                   </div>
                 )}
                 

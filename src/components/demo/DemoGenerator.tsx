@@ -125,7 +125,7 @@ export default function DemoGenerator({ onConversion }: DemoGeneratorProps) {
       {/* Demo Header */}
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-2">
-          <Badge variant="secondary" className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800">
+          <Badge variant="secondary" className="bg-gradient-to-r from-primary/5 to-primary/10 text-primary border-primary/20">
             <Zap className="h-3 w-3 mr-1" />
             Free Demo
           </Badge>

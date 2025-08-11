@@ -181,7 +181,7 @@ export default function BillingPlanCards() {
                     >
                         Yearly
                         {billingCycle === 'yearly' && (
-                            <span className="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-1 rounded">
+                            <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-xs px-1 rounded">
                                 Save {yearlyDiscount}%
                             </span>
                         )}
@@ -203,15 +203,15 @@ export default function BillingPlanCards() {
                 <CardContent className="space-y-4">
                     <ul className="space-y-2">
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             5 AI generations per month
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Basic invoice line items
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Copy to clipboard
                         </li>
                     </ul>
@@ -241,7 +241,7 @@ export default function BillingPlanCards() {
                             /{billingCycle === 'monthly' ? 'month' : 'yearly'}
                         </span>
                         {billingCycle === 'yearly' && (
-                            <div className="text-sm text-green-600 font-normal">
+                            <div className="text-sm text-primary font-normal">
                                 Billed $119 yearly
                             </div>
                         )}
@@ -250,23 +250,23 @@ export default function BillingPlanCards() {
                 <CardContent className="space-y-4">
                     <ul className="space-y-2">
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Unlimited AI generations
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Advanced customization
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Generation history & templates
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Priority support
                         </li>
                         <li className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-500" />
+                            <Check className="h-4 w-4 text-primary" />
                             Export to multiple formats
                         </li>
                     </ul>
@@ -290,7 +290,7 @@ export default function BillingPlanCards() {
                         </Button>
                     ) : (
                         <Button
-                            className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                            className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground"
                             onClick={handleUpgrade}
                             disabled={isUpgrading}
                         >

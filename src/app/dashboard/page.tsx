@@ -232,7 +232,56 @@ export default function DashboardPage() {
               <Menu className="h-5 w-5" />
             </Button>
 
-            <ThemeSwitcher />
+            {/* Right side - User info and controls */}
+            <div className="flex items-center gap-3">
+              {/* User Status Badge */}
+              {userProfile && (
+                <div className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 ${
+                  isUserPremium(userProfile.subscription_status)
+                    ? 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/20'
+                    : 'bg-gradient-to-r from-primary/5 to-primary/10 text-primary border border-primary/20'
+                }`}>
+                  {isUserPremium(userProfile.subscription_status) ? (
+                    <>
+                      <Zap className="h-3 w-3" />
+                      <span>Premium</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-2 h-2 bg-primary rounded-full"></span>
+                      <span>Free</span>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* User Profile Picture */}
+              {user && (
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <img
+                      src={user.imageUrl}
+                      alt={user.fullName || 'User'}
+                      className="w-8 h-8 rounded-full border-2 border-primary/20 hover:border-primary/40 transition-colors"
+                    />
+                    {/* Online status indicator */}
+                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-primary border-2 border-background rounded-full"></div>
+                  </div>
+
+                  {/* User name on larger screens */}
+                  <div className="hidden md:flex flex-col">
+                    <span className="text-sm font-medium text-foreground">
+                      {user.firstName || user.fullName?.split(' ')[0] || 'User'}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {isUserPremium(userProfile?.subscription_status) ? 'Premium Member' : 'Free Member'}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <ThemeSwitcher />
+            </div>
           </div>
           {/* </div> */}
         </div>
@@ -246,12 +295,12 @@ export default function DashboardPage() {
               <div className="max-w-6xl mx-auto space-y-8">
                 {/* Smart Hero Section - Minimized by Default, Clickable to Expand */}
                 <div
-                  className={`relative overflow-hidden transition-all duration-500 ease-in-out cursor-pointer ${isHeroExpanded
+                  className={`relative transition-all duration-500 ease-in-out cursor-pointer ${isHeroExpanded
                       ? 'transform scale-100 opacity-100'
-                      : 'transform scale-95 opacity-80 hover:opacity-90'
+                      : 'transform scale-95 opacity-80 hover:opacity-90 overflow-hidden'
                     }`}
                   style={{
-                    maxHeight: isHeroExpanded ? 'auto' : '80px',
+                    maxHeight: isHeroExpanded ? 'none' : '80px',
                   }}
                   onClick={() => setIsHeroExpanded(!isHeroExpanded)}
                 >
@@ -311,8 +360,8 @@ export default function DashboardPage() {
 
                             <div className="flex items-center gap-2">
                               <span className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all duration-300 ${userProfile?.subscription_status === 'free'
-                                ? 'bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-blue-600 border border-blue-200/20'
-                                : 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 text-yellow-600 border border-yellow-200/20'
+                                ? 'bg-gradient-to-r from-primary/5 to-primary/10 text-primary border border-primary/20'
+                                : 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/20'
                                 }`}>
                                 {isUserPremium(userProfile?.subscription_status) ? '👑 Premium' : '⚡ Free Plan'}
                               </span>
@@ -327,7 +376,7 @@ export default function DashboardPage() {
                           {/* Quick stats row */}
                           <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
                             <div className="flex items-center gap-1">
-                              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                              <span className="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
                               <span>Active</span>
                             </div>
                             <div className="flex items-center gap-1">
@@ -396,7 +445,7 @@ export default function DashboardPage() {
                                 e.stopPropagation();
                                 setShowUpgradeModal(true);
                               }}
-                              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white rounded-lg hover:from-yellow-600 hover:to-orange-600 transition-colors text-sm font-medium"
+                              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground rounded-lg transition-colors text-sm font-medium"
                             >
                               <Zap className="h-4 w-4" />
                               Upgrade to Premium

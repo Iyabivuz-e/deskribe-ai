@@ -42,15 +42,15 @@ export default function UsageTracker({
     : 0;
 
   const getUsageColor = () => {
-    if (isPremium) return 'text-green-600 dark:text-green-400';
-    if (usagePercent >= 100) return 'text-red-600 dark:text-red-400';
-    if (usagePercent >= 80) return 'text-orange-600 dark:text-orange-400';
+    if (isPremium) return 'text-primary';
+    if (usagePercent >= 100) return 'text-destructive';
+    if (usagePercent >= 80) return 'text-muted-foreground';
     return 'text-primary';
   };
 
   const getProgressColor = () => {
-    if (usagePercent >= 100) return 'bg-red-500';
-    if (usagePercent >= 80) return 'bg-orange-500';
+    if (usagePercent >= 100) return 'bg-destructive';
+    if (usagePercent >= 80) return 'bg-muted-foreground';
     return 'bg-primary';
   };
 

@@ -40,9 +40,9 @@ export default function ROICalculator({ onUpgrade }: ROICalculatorProps) {
   const savings = calculateSavings();
 
   return (
-    <Card className="w-full bg-gradient-to-br from-green-50/50 to-blue-50/50 dark:from-green-950/20 dark:to-blue-950/20 border-green-200 dark:border-green-800">
+    <Card className="w-full bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
       <CardHeader className="text-center">
-        <CardTitle className="flex items-center justify-center gap-2 text-green-700 dark:text-green-300">
+        <CardTitle className="flex items-center justify-center gap-2 text-primary">
           <Calculator className="h-5 w-5" />
           ROI Calculator
         </CardTitle>
@@ -135,9 +135,9 @@ export default function ROICalculator({ onUpgrade }: ROICalculatorProps) {
             <p className="text-sm text-muted-foreground">
               Premium pays for itself and saves you <strong>${savings.netMonthlySavings}/month</strong>
             </p>
-            <Button 
+            <Button
               onClick={onUpgrade}
-              className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-semibold"
+              className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground font-semibold"
             >
               Start Saving Time & Money
             </Button>

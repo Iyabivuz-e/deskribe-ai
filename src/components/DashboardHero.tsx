@@ -51,8 +51,8 @@ export default function DashboardHero() {
 
                                 <div className="flex items-center gap-2">
                                     <span className={`text-xs px-3 py-1.5 rounded-full font-medium transition-all duration-300 ${!isPremium
-                                        ? 'bg-gradient-to-r from-blue-500/10 to-purple-500/10 text-blue-600 border border-blue-200/20'
-                                        : 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 text-yellow-600 border border-yellow-200/20'
+                                        ? 'bg-gradient-to-r from-primary/5 to-primary/10 text-primary border border-primary/20'
+                                        : 'bg-gradient-to-r from-primary/10 to-primary/20 text-primary border border-primary/20'
                                         }`}>
                                         {!isPremium ? '⚡ Free Plan' : '👑 Premium'}
                                     </span>
