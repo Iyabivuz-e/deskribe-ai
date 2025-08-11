@@ -367,63 +367,67 @@ const AVAILABLE_MODELS = [
 
 // Enhanced prompt templates for different technical levels
 const PROMPT_TEMPLATES = {
-    CLIENT_FRIENDLY: `You are a professional billing specialist. Create a client-friendly invoice line for: "{input}"
+    CLIENT_FRIENDLY: `You are a professional billing specialist. Create a concise invoice line item for: "{input}"
 
 REQUIREMENTS:
-- Format: [Service Category]: [Clear deliverables and business benefits]
-- Length: 25-50 words
-- Professional but accessible language
-- Focus on OUTCOMES over technical methods
-- Minimize jargon, explain when necessary
+- Format: [Service Category]: [What was delivered]
+- Length: 15-35 words maximum
+- Professional, factual language
+- State what was done, not benefits or outcomes
+- Avoid assumptions about specific features
 - Industry: {industry}
 
 EXAMPLES:
-"contact form" → Professional Contact Form Development: Custom-designed inquiry form with mobile optimization, spam protection, and automated response system, enabling seamless customer communication and 25% improvement in lead quality
+"contact form" → Contact Form Development: Custom inquiry form with mobile-responsive design and basic spam protection
 
-"logo design" → Brand Identity Creation: Complete logo design package including primary logo, color variations, and brand guidelines, delivered in all necessary formats for print and digital use across marketing materials
+"logo design" → Logo Design Services: Primary logo design with color variations and brand guidelines package
 
-"website maintenance" → Website Health & Performance Services: Regular security updates, speed optimization, backup management, and functionality testing to ensure reliable site performance and enhanced user experience
+"website maintenance" → Website Maintenance: Security updates, performance optimization, and backup management
 
-"bug fix" → System Issue Resolution: Comprehensive problem diagnosis and solution implementation with testing protocols to ensure stable, reliable operation and improved user satisfaction
+"bug fix" → System Issue Resolution: Problem diagnosis and solution implementation with testing
 
-Avoid excessive technical jargon. Focus on business value and clear outcomes.
+Keep it factual and concise. This is for an invoice, not a proposal.
 Respond with ONLY the invoice description. No tables, headers, or additional formatting.`,
 
     BALANCED: `You are a professional billing specialist. Create a balanced invoice line for: "{input}"
 
 REQUIREMENTS:
-- Format: [Service Category]: [Clear deliverables with light technical context]
-- Length: 25-55 words
-- Professional language with minimal, explained technical terms
-- Balance technical competence with client understanding
-- Focus on deliverables AND outcomes
+- Format: [Service Category]: [What was delivered with minimal technical context]
+- Length: 20-40 words
+- Professional language with light technical terms only when necessary
+- Focus on deliverables, not outcomes or benefits
 - Industry: {industry}
 
 EXAMPLES:
-"contact form" → Professional Contact Form Solution: Custom form design and development with mobile-responsive layout, anti-spam security measures, automated email notifications, and visitor tracking capabilities, resulting in streamlined customer inquiries and improved lead management
+"contact form" → Contact Form Development: Custom inquiry form with mobile-responsive design, spam protection, and email notifications
 
-"database optimization" → Database Performance Enhancement: Query optimization, indexing improvements, and performance monitoring setup to reduce load times by 40% and ensure reliable data management for growing business needs
+"database optimization" → Database Performance Optimization: Query optimization, indexing improvements, and performance monitoring implementation
 
-"e-commerce setup" → Online Store Development: Complete e-commerce platform setup with secure payment processing, inventory management, customer accounts, and analytics dashboard for comprehensive business insights and sales growth
+"e-commerce setup" → E-commerce Platform Setup: Online store configuration with payment processing, inventory management, and customer accounts
 
-Strike a balance between demonstrating expertise and maintaining clarity for business stakeholders.
+"landing page" → Landing Page Development: Mobile-responsive landing page with custom design and contact integration
+
+Keep it professional and factual. Focus on what was built or delivered.
 Respond with ONLY the invoice description. No tables, headers, or additional formatting.`,
 
-    TECHNICAL: `You are a technical billing specialist. Create a detailed technical invoice line for: "{input}"
+    TECHNICAL: `You are a technical billing specialist. Create a technical invoice line for: "{input}"
 
 REQUIREMENTS:
-- Format: [Service Category]: [Technical implementation and specifications]
-- Length: 30-65 words
-- Technical accuracy and specificity
-- Include methodologies, frameworks, and standards
+- Format: [Service Category]: [Technical implementation details]
+- Length: 25-45 words
+- Technical language for technical stakeholders
+- Include specific technologies and methodologies used
+- Focus on what was implemented, not outcomes
 - Industry: {industry}
 
 EXAMPLES:
-"contact form" → Interactive Form Development: Responsive contact form implementation using HTML5 semantic markup, CSS3 Grid/Flexbox, JavaScript ES6 validation with regex patterns, PHP backend processing, MySQL database integration, reCAPTCHA v3 spam protection, and Google Analytics event tracking
+"contact form" → Interactive Form Development: HTML5 form with JavaScript validation, PHP backend processing, MySQL integration, and reCAPTCHA spam protection
 
-"API integration" → RESTful API Integration Services: Custom API endpoint development, OAuth 2.0 authentication implementation, JSON data serialization, error handling middleware, rate limiting configuration, and comprehensive unit testing with 95% code coverage
+"API integration" → RESTful API Integration: Custom endpoints with OAuth 2.0 authentication, JSON serialization, error handling, and unit testing
 
-Use technical terminology appropriate for developer/technical audiences.
+"database migration" → Database Migration Services: PostgreSQL schema migration with data transformation scripts and index optimization
+
+Use technical terminology appropriately. Focus on implementation details.
 Respond with ONLY the invoice description. No tables, headers, or additional formatting.`
 };
 
@@ -735,30 +739,30 @@ function generateTemplateResponse(input: string, industry?: string, level: Techn
 
     const templates = {
         CLIENT_FRIENDLY: {
-            'technology': 'Software Development Services: Professional application development with user-friendly design, thorough testing, and reliable deployment ensuring optimal performance and user satisfaction',
-            'design': 'Creative Design Services: Custom design solutions including concept development, visual creation, and brand-consistent deliverables for effective marketing materials',
-            'marketing': 'Marketing Strategy Services: Comprehensive campaign development including audience research, content planning, and performance tracking for improved customer engagement',
-            'consulting': 'Professional Consulting Services: Expert analysis and strategic recommendations with actionable insights and implementation support for measurable business improvements',
-            'writing': 'Content Creation Services: Professional writing and editing including research, content development, and brand-aligned messaging for effective communication',
-            'default': `Professional ${capitalizedInput} Services: Comprehensive ${input.toLowerCase()} solutions including planning, implementation, and quality assurance for optimal business results`
+            'technology': 'Software Development Services: Application development and deployment',
+            'design': 'Design Services: Custom design creation and brand deliverables',
+            'marketing': 'Marketing Services: Campaign development and content creation',
+            'consulting': 'Consulting Services: Analysis and strategic recommendations',
+            'writing': 'Content Writing Services: Professional content development and editing',
+            'default': `${capitalizedInput} Services: Professional ${input.toLowerCase()} development and delivery`
         },
         
         BALANCED: {
-            'technology': 'Software Development Services: Application development with modern frameworks, comprehensive testing protocols, and deployment automation ensuring scalable, maintainable solutions',
-            'design': 'Creative Design Services: Design conceptualization and execution using industry-standard tools, iterative refinement, and brand guideline development',
-            'marketing': 'Digital Marketing Services: Strategic campaign development with analytics integration, A/B testing methodologies, and performance optimization for measurable ROI',
-            'consulting': 'Professional Consulting Services: Data-driven analysis and strategic planning with implementation frameworks and success metrics tracking',
-            'writing': 'Content Strategy Services: Research-based content creation with SEO optimization, editorial workflows, and brand voice consistency across platforms',
-            'default': `Professional ${capitalizedInput} Services: Systematic ${input.toLowerCase()} implementation with quality assurance protocols and performance optimization`
+            'technology': 'Software Development Services: Application development with testing and deployment',
+            'design': 'Design Services: Design creation with brand guidelines and deliverables',
+            'marketing': 'Marketing Services: Campaign development with analytics and optimization',
+            'consulting': 'Consulting Services: Analysis and strategic planning with implementation support',
+            'writing': 'Content Services: Content creation with SEO optimization and brand consistency',
+            'default': `${capitalizedInput} Services: Professional ${input.toLowerCase()} implementation and delivery`
         },
 
         TECHNICAL: {
-            'technology': 'Software Development Services: Full-stack application development using modern frameworks, CI/CD pipeline implementation, automated testing suites, and containerized deployment with monitoring',
-            'design': 'UI/UX Design Services: Design system development using Figma/Sketch, responsive prototyping, user testing protocols, and design token implementation with developer handoff',
-            'marketing': 'MarTech Implementation: Marketing automation setup with CRM integration, advanced analytics configuration, conversion funnel optimization, and multi-channel attribution modeling',
-            'consulting': 'Technical Consulting Services: System architecture analysis, performance optimization strategies, technology stack recommendations, and implementation roadmap development',
-            'writing': 'Technical Content Services: Documentation development with markdown/Git workflows, API documentation generation, SEO-optimized content management, and multi-platform publishing',
-            'default': `${capitalizedInput} Implementation Services: Technical ${input.toLowerCase()} development with system integration, automated testing, and performance monitoring`
+            'technology': 'Software Development Services: Full-stack development with CI/CD pipeline and automated testing',
+            'design': 'UI/UX Design Services: Design system development with responsive prototyping and developer handoff',
+            'marketing': 'MarTech Implementation: Marketing automation setup with CRM integration and analytics configuration',
+            'consulting': 'Technical Consulting Services: System architecture analysis and technology stack recommendations',
+            'writing': 'Technical Content Services: Documentation development with API documentation and content management',
+            'default': `${capitalizedInput} Implementation: Technical ${input.toLowerCase()} development with system integration and testing`
         }
     };
 
