@@ -576,30 +576,48 @@ export async function generateInvoiceWithOllama(
             if (result.includes('We need') || result.includes('Let\'s craft')) {
                 console.log('🧠 Processing GPT-OSS reasoning content...');
 
-                // Extract quoted invoice descriptions from reasoning (handle multiline quotes)
-                const quotedMatches = result.match(/"([^"]*:[^"]*?)"/g);
+                // Extract quoted invoice descriptions from reasoning (improved pattern)
+                const quotedMatches = result.match(/"([^"]+)"/g);
                 if (quotedMatches && quotedMatches.length > 0) {
                     console.log('🔍 Found quoted matches:', quotedMatches.length, 'matches');
 
                     // Find the best quoted description that contains a colon and looks like an invoice item
-                    const bestMatch = quotedMatches
+                    const candidates = quotedMatches
                         .map(match => match.slice(1, -1)) // Remove quotes
                         .filter(desc => {
                             const hasColon = desc.includes(':');
-                            const hasGoodLength = desc.length > 50 && desc.length < 500;
-                            const looksLikeInvoice = desc.match(/^[A-Z][^:]+:\s*[A-Z]/);
+                            const hasGoodLength = desc.length > 30; // More lenient
+                            const looksLikeInvoice = /^[A-Z][^:]+:\s*[A-Z]/.test(desc.trim());
                             const notMetaText = !desc.toLowerCase().includes('word count') &&
                                               !desc.toLowerCase().includes('let\'s craft') &&
                                               !desc.toLowerCase().includes('we need') &&
-                                              !desc.toLowerCase().includes('that\'s') &&
-                                              !desc.toLowerCase().includes('actually') &&
-                                              !desc.toLowerCase().includes('must be');
+                                              !desc.toLowerCase().includes('requirements:') &&
+                                              !desc.toLowerCase().includes('format:') &&
+                                              !desc.toLowerCase().includes('then colon') &&
+                                              !desc.toLowerCase().includes('service category');
+
+                            console.log(`📋 Checking quote: "${desc.substring(0, 80)}..."`, {
+                                hasColon, hasGoodLength, looksLikeInvoice, notMetaText, length: desc.length,
+                                startsCorrectly: /^[A-Z]/.test(desc.trim())
+                            });
 
                             return hasColon && hasGoodLength && looksLikeInvoice && notMetaText;
                         })
-                        .sort((a, b) => b.length - a.length)[0];
+                        .sort((a, b) => b.length - a.length);
 
-                    if (bestMatch) {
+                    if (candidates.length > 0) {
+                        let bestMatch = candidates[0];
+
+                        // If too long, try to shorten intelligently
+                        const wordCount = bestMatch.split(/\s+/).length;
+                        if (wordCount > 60) {
+                            const sentences = bestMatch.split(/[.!?]/);
+                            if (sentences.length > 1 && sentences[0].split(/\s+/).length >= 20) {
+                                bestMatch = sentences[0].trim();
+                                console.log('🔧 Shortened to first sentence:', bestMatch);
+                            }
+                        }
+
                         console.log('✨ Extracted from quotes:', bestMatch);
                         cleanedResponse = bestMatch;
                     }
@@ -622,17 +640,21 @@ export async function generateInvoiceWithOllama(
             const wordCount = cleanedResponse.split(/\s+/).length;
             const hasColon = cleanedResponse.includes(':');
             const wasExtractedFromQuotes = result.includes('"' + cleanedResponse + '"');
-            const maxLength = wasExtractedFromQuotes ? 600 : 300;
-            
-            const isReasonableLength = cleanedResponse.length >= 20 && cleanedResponse.length <= maxLength;
+
+            // More lenient checks for extracted content
+            const maxLength = wasExtractedFromQuotes ? 800 : 400; // Increased limits
+            const minLength = wasExtractedFromQuotes ? 15 : 20;   // More lenient for extracted
+
+            const isReasonableLength = cleanedResponse.length >= minLength && cleanedResponse.length <= maxLength;
             const hasGoodContent = !cleanedResponse.toLowerCase().includes('worked on') &&
                                  !cleanedResponse.toLowerCase().includes('did some') &&
                                  !cleanedResponse.toLowerCase().includes('table') &&
                                  !cleanedResponse.toLowerCase().includes('we need') &&
-                                 !cleanedResponse.toLowerCase().includes('let\'s craft');
+                                 !cleanedResponse.toLowerCase().includes('let\'s craft') &&
+                                 !cleanedResponse.toLowerCase().includes('requirements:');
 
-            // Technical level specific validation
-            const meetsLevelRequirements = validateTechnicalLevel(cleanedResponse, selectedLevel);
+            // Technical level specific validation (more lenient for extracted content)
+            const meetsLevelRequirements = wasExtractedFromQuotes || validateTechnicalLevel(cleanedResponse, selectedLevel);
 
             console.log('Quality check:', {
                 wordCount,
@@ -640,6 +662,7 @@ export async function generateInvoiceWithOllama(
                 isReasonableLength,
                 hasGoodContent,
                 meetsLevelRequirements,
+                wasExtractedFromQuotes,
                 selectedLevel,
                 passes: hasColon && isReasonableLength && hasGoodContent && meetsLevelRequirements
             });
